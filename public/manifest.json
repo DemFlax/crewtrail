@@ -1,0 +1,18 @@
+{
+  "name": "%BRAND_NAME%",
+  "short_name": "%BRAND_NAME%",
+  "description": "Sistema de gesti\u00f3n de turnos para gu\u00edas tur\u00edsticos",
+  "start_url": "/login.html",
+  "display": "standalone",
+  "background_color": "#1e293b",
+  "theme_color": "#0f5c4d",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/assets/brand/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

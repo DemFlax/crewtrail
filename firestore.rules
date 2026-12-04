@@ -1,0 +1,271 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ==========================================
+    // HELPER FUNCTIONS
+    // ==========================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isManager() {
+      return isAuthenticated() && request.auth.token.role == 'manager';
+    }
+    
+    function isGuide() {
+      return isAuthenticated() && request.auth.token.role == 'guide';
+    }
+
+    // En tours con varios guías cada gasto corresponde a su subgrupo.
+    function matchesAssignedGroupPax(cost) {
+      let path = /databases/$(database)/documents/guides/$(request.auth.token.guideId)/shifts/$(cost.shiftId);
+      return !exists(path) || get(path).data.get('groupTour', false) != true ||
+        (get(path).data.estado == 'ASIGNADO' && cost.numPax == get(path).data.groupPax);
+    }
+    
+    // ==========================================
+    // GUIDES COLLECTION
+    // ==========================================
+    
+    match /guides/{guideId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isManager();
+      allow delete: if false;
+      
+      // Shifts subcollection
+      match /shifts/{shiftId} {
+        allow read: if isManager() ||
+                       (isGuide() && guideId == request.auth.token.guideId);
+        // Shifts los crea el sistema (Admin SDK) o el manager; nunca el guía directamente
+        allow create: if isManager();
+        // La tarde se modifica mediante changeGuideAfternoonAvailability para
+        // comprobar y confirmar el cierre del último guía de forma atómica.
+        // Directamente, el guía solo puede modificar MAÑANA:
+        //   - cambiar estado entre LIBRE y NO_DISPONIBLE
+        //   - y NO puede salir de ASIGNADO directamente (debe pasar por trades)
+        //   - solo tocar estado+updatedAt, no inyectar eventId/tourName/etc
+        // ASIGNADO solo lo puede escribir el manager o Cloud Functions.
+        allow update: if isManager() ||
+                         (isGuide() &&
+                          guideId == request.auth.token.guideId &&
+                          resource.data.slot == 'MAÑANA' &&
+                          resource.data.estado != 'ASIGNADO' &&
+                          request.resource.data.diff(resource.data).affectedKeys()
+                            .hasOnly(['estado', 'updatedAt']) &&
+                          request.resource.data.estado in ['LIBRE', 'NO_DISPONIBLE']);
+        allow delete: if false;
+      }
+
+      // FCM tokens subcollection
+      match /fcmTokens/{tokenId} {
+        allow read, write: if isGuide() &&
+                              guideId == request.auth.token.guideId;
+      }
+    }
+    
+    // ==========================================
+    // VENDORS COLLECTION
+    // ==========================================
+    
+    match /vendors/{vendorId} {
+      allow read: if isAuthenticated();
+      allow create, update, delete: if isManager();
+    }
+    
+    // ==========================================
+    // VENDOR_COSTS COLLECTION
+    // ==========================================
+    
+    match /vendor_costs/{vendorCostId} {
+      allow read: if isManager() || 
+                     (isGuide() && resource.data.guideId == request.auth.token.guideId);
+      
+      allow create: if isManager() ||
+                       (isGuide() &&
+                        request.resource.data.guideId == request.auth.token.guideId &&
+                        request.resource.data.shiftId is string &&
+                        matchesAssignedGroupPax(request.resource.data) &&
+                        // Whitelist de campos permitidos — sin inyección de campos arbitrarios
+                        request.resource.data.keys().hasOnly([
+                          'shiftId', 'guideId', 'guideName', 'fecha', 'slot',
+                          'tourDescription', 'numPax', 'vendors', 'totalVendors',
+                          'postTourFeedback', 'salarioCalculado', 'editedByManager',
+                          'editHistory', 'createdAt', 'updatedAt'
+                        ]) &&
+                        // Campos de sistema deben llegar con valores iniciales correctos
+                        request.resource.data.salarioCalculado == 0 &&
+                        request.resource.data.editedByManager == false &&
+                        request.resource.data.editHistory.size() == 0);
+      
+      allow update: if isManager() ||
+                       (isGuide() &&
+                        resource.data.guideId == request.auth.token.guideId &&
+                        resource.data.editedByManager == false &&
+                        resource.data.editHistory.size() == 0 &&
+                        request.resource.data.diff(resource.data).affectedKeys()
+                          .hasOnly(['vendors', 'totalVendors', 'updatedAt']) &&
+                        request.resource.data.vendors is list &&
+                        request.resource.data.vendors.size() > 0 &&
+                        request.resource.data.vendors.size() <= 20 &&
+                        request.resource.data.totalVendors is number &&
+                        request.resource.data.totalVendors >= 0);
+      
+      allow delete: if false;
+    }
+    
+       // ==========================================
+    // GUIDE_INVOICES COLLECTION
+    // Manager edita todo; guía solo ciertos campos de su propia factura
+    // ==========================================
+
+    match /guide_invoices/{invoiceId} {
+      // Manager puede leer todo; guía solo su propia factura
+      allow read: if isManager() ||
+                   (isGuide() && resource.data.guideId == request.auth.token.guideId);
+
+      // La creación/borrado de reportes la hace SOLO backend (Cloud Functions)
+      allow create, delete: if false;
+
+      // Actualización:
+      // - Guía: solo su propia factura y solo campos relacionados con su flujo
+      // - Manager: puede actualizar cualquier campo necesario (tours, salarios, etc.)
+      allow update: if
+        (
+          isGuide() &&
+          resource.data.guideId == request.auth.token.guideId &&
+          request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly([
+              'status',
+              'guideApprovedReportAt',
+              'uploadDeadline',
+              'rejectionComments',
+              'rejectedAt',
+              'officialInvoicePdfUrl',
+              'officialInvoiceNumber',
+              'officialInvoiceUploadedAt',
+              'updatedAt'
+            ])
+        )
+        ||
+        (
+          isManager() &&
+          (
+            resource.data.status == 'MANAGER_REVIEW' ||
+            resource.data.status == 'REJECTED' ||
+            resource.data.status == 'PENDING_GUIDE_APPROVAL' ||
+            resource.data.status == 'PENDING_MANAGER_VERIFICATION'
+          )
+        );
+    }
+
+    // ==========================================
+    // TRADE_OFFERS COLLECTION
+    // ==========================================
+
+    match /trade_offers/{offerId} {
+      allow read: if isGuide() || isManager();
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    
+    // ==========================================
+    // VENDOR_REPORTS COLLECTION
+    // ==========================================
+    
+    match /vendor_reports/{reportId} {
+      allow read: if isManager();
+      allow write: if false;
+    }
+    
+    // ==========================================
+    // BOOKEO_BLOCKS COLLECTION
+    // ==========================================
+    
+    match /bookeo_blocks/{blockId} {
+      allow read: if isAuthenticated();
+      allow write: if false; // Solo Cloud Functions
+    }
+    
+    // ==========================================
+    // BOOKEO_EMAIL_STATE COLLECTION
+    // ==========================================
+    
+    match /bookeo_email_state/{stateId} {
+      allow read: if isManager();
+      allow write: if false; // Solo Cloud Functions
+    }
+    
+    // ==========================================
+    // CONFIG COLLECTION
+    // Solo manager: la tabla salarial y config interna no son visibles a guías.
+    // La guía ve su salario final en la factura (campo denormalizado).
+    // ==========================================
+
+    match /config/{docId} {
+      allow read: if isManager();
+      allow write: if isManager();
+    }
+    
+    // ==========================================
+    // SYSTEM_LOCKS COLLECTION
+    // ==========================================
+
+    match /system_locks/{lockId} {
+      allow read: if isManager();
+      allow write: if false; // Solo Cloud Functions
+    }
+
+    // ==========================================
+    // SYSTEM COLLECTIONS (managed exclusively by Cloud Functions)
+    // Explicit deny for client writes to prevent spoofing.
+    // Manager puede leer para auditoría; nadie escribe desde cliente.
+    // ==========================================
+
+    match /second_turn_alerts/{alertId} {
+      allow read: if isManager();
+      allow write: if false; // Solo Cloud Functions (admin SDK bypass)
+    }
+
+    match /guide_availability_requests/{requestId} {
+      allow read, write: if false; // Solo Cloud Functions
+    }
+    match /guide_availability_notifications/{notificationId} {
+      allow read, write: if false; // Cola de avisos gestionada por Cloud Functions
+    }
+
+    match /vendor_arrival_alerts/{alertId} {
+      allow read: if isManager();
+      allow write: if false; // Solo Cloud Functions (admin SDK bypass)
+    }
+
+    match /demo_inbox/{messageId} {
+      allow read: if isManager();
+      allow write: if false;
+    }
+
+    match /demo_meta/{metaId} {
+      allow read: if isManager();
+      allow write: if false;
+    }
+
+    match /system_debug_logs/{logId} {
+      allow read: if isManager();
+      allow write: if false; // Solo Cloud Functions (admin SDK bypass)
+    }
+
+    // ==========================================
+    // FALLBACK DENY-ALL
+    // Any collection not explicitly matched above is denied.
+    // Firestore already denies by default, but being explicit is best practice.
+    // ==========================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

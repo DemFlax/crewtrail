@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Management - %BRAND_NAME%</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/tailwind-prod.css">
+    <script>
+        window.tailwind = window.tailwind || {};
+    tailwind.config = { darkMode: 'class' }
+    </script>
+    <script>
+        if (localStorage.getItem('darkMode') === 'false') {
+            document.documentElement.classList.remove('dark');
+        } else {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
+  <meta name="app-brand-name" content="%BRAND_NAME%">
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+</head>
+
+<body class="bg-gray-50 dark:bg-gray-900 min-h-screen">
+
+    <nav class="navbar text-white shadow-xl relative z-40">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl font-bold text-white mb-1">Tour Management</h1>
+                    <p class="text-blue-200 text-sm">%BRAND_NAME%</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button id="lang-toggle" translate="no"
+                        class="px-3 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-xs font-bold text-slate-200 border border-slate-700 transition-colors min-h-[40px]">
+                        ES
+                    </button>
+
+                    <button id="theme-toggle"
+                        class="p-2 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors border border-slate-700">
+                        <svg id="theme-icon-moon" class="w-5 h-5 text-yellow-400" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z">
+                            </path>
+                        </svg>
+                        <svg id="theme-icon-sun" class="w-5 h-5 text-yellow-400 hidden" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z">
+                            </path>
+                        </svg>
+                    </button>
+
+                    <button id="menu-toggle"
+                        class="md:hidden p-2 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors border border-slate-700">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+
+                    <button id="logout-btn"
+                        class="hidden md:block px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg font-semibold text-sm transition-colors shadow-sm">
+                        Log out
+                    </button>
+                </div>
+            </div>
+
+            <div class="hidden md:flex mt-6 gap-2 overflow-x-auto pb-2">
+                <a href="/manager.html"
+                    class="flex items-center gap-2 px-4 py-2 bg-slate-800/50 hover:bg-slate-700 rounded-lg text-slate-300 hover:text-white transition-all text-sm font-medium border border-transparent hover:border-slate-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
+                        </path>
+                    </svg>
+                    Calendar
+                </a>
+                <a href="/manager-assignments.html"
+                    class="flex items-center gap-2 px-4 py-2 bg-slate-800/50 hover:bg-slate-700 rounded-lg text-slate-300 hover:text-white transition-all text-sm font-medium border border-transparent hover:border-slate-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01">
+                        </path>
+                    </svg>
+                    Assignments
+                </a>
+                <a href="/manager-unassigned-tours.html"
+                    class="flex items-center gap-2 px-4 py-2 bg-slate-800/50 hover:bg-slate-700 rounded-lg text-slate-300 hover:text-white transition-all text-sm font-medium border border-transparent hover:border-slate-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    Pending
+                </a>
+                <a href="/manager-guides.html"
+                    class="flex items-center gap-2 px-4 py-2 bg-slate-800/50 hover:bg-slate-700 rounded-lg text-slate-300 hover:text-white transition-all text-sm font-medium border border-transparent hover:border-slate-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z">
+                        </path>
+                    </svg>
+                    Guides
+                </a>
+                <a href="/manager-vendors.html"
+                    class="flex items-center gap-2 px-4 py-2 bg-sky-600/90 text-white rounded-lg font-medium shadow-sm transition-all border border-sky-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4">
+                        </path>
+                    </svg>
+                    Vendors
+                </a>
+                <a href="/manager-invoices.html"
+                    class="flex items-center gap-2 px-4 py-2 bg-slate-800/50 hover:bg-slate-700 rounded-lg text-slate-300 hover:text-white transition-all text-sm font-medium border border-transparent hover:border-slate-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                        </path>
+                    </svg>
+                    Invoices
+                </a>
+                <a href="/manager-inbox.html" class="flex items-center gap-2 px-4 py-2 bg-slate-800/50 hover:bg-slate-700 rounded-lg text-slate-300 hover:text-white transition-all text-sm font-medium border border-transparent hover:border-slate-600"><span data-i18n="nav.inbox">Demo inbox</span></a>
+            </div>
+        </div>
+    </nav>
+
+    <div id="mobile-menu" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 md:hidden">
+        <div class="absolute right-0 top-0 bottom-0 w-72 bg-sky-600 dark:bg-gray-800 shadow-xl">
+            <div class="p-4 border-b border-sky-700 dark:border-gray-700 flex justify-between items-center">
+                <h3 class="text-white font-bold text-lg">Menu</h3>
+                <button id="close-menu" class="text-white p-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="p-4 space-y-2">
+                <a href="/manager.html"
+                    class="flex items-center gap-3 px-4 py-3 hover:bg-white/10 rounded-lg text-white font-medium">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
+                        </path>
+                    </svg>
+                    Calendar
+                </a>
+                <a href="/manager-assignments.html"
+                    class="flex items-center gap-3 px-4 py-3 hover:bg-white/10 rounded-lg text-white font-medium">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01">
+                        </path>
+                    </svg>
+                    Assignments
+                </a>
+                <a href="/manager-unassigned-tours.html"
+                    class="flex items-center gap-3 px-4 py-3 hover:bg-white/10 rounded-lg text-white font-medium">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    Pending
+                </a>
+                <a href="/manager-guides.html"
+                    class="flex items-center gap-3 px-4 py-3 hover:bg-white/10 rounded-lg text-white font-medium">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z">
+                        </path>
+                    </svg>
+                    Guides
+                </a>
+                <a href="/manager-vendors.html"
+                    class="flex items-center gap-3 px-4 py-3 bg-white/20 rounded-lg text-white font-medium">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4">
+                        </path>
+                    </svg>
+                    Vendors
+                </a>
+                <a href="/manager-invoices.html"
+                    class="flex items-center gap-3 px-4 py-3 hover:bg-white/10 rounded-lg text-white font-medium">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                        </path>
+                    </svg>
+                    Invoices
+                </a>
+                <a href="/manager-inbox.html" class="flex items-center gap-3 px-4 py-3 hover:bg-white/10 rounded-lg text-white font-medium"><span data-i18n="nav.inbox">Demo inbox</span></a>
+                <button id="logout-btn-mobile"
+                    class="w-full flex items-center gap-3 px-4 py-3 bg-red-600 hover:bg-red-700 rounded-lg text-white font-semibold mt-4">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                        </path>
+                    </svg>
+                    Log out
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Actions Bar -->
+        <div class="mb-6 flex justify-end">
+            <button onclick="showCreateVendorModal()"
+                class="flex items-center gap-2 px-6 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-semibold shadow-lg">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                <span data-i18n="vendors.createButton">Create Vendor</span>
+            </button>
+        </div>
+
+        <!-- Vendors Grid -->
+        <div id="vendors-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+    </div>
+
+    <!-- Modal: Create/Edit Vendor -->
+    <div id="vendor-modal"
+        class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-md w-full">
+            <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                <h2 id="modal-title" class="text-2xl font-bold text-gray-900 dark:text-white">Create Vendor</h2>
+            </div>
+            <form id="vendor-form" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                        data-i18n="vendors.form.name">Name *</label>
+                    <input type="text" id="nombre" required
+                        class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-emerald-500 dark:bg-gray-700 dark:text-white">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                        data-i18n="vendors.form.cif">CIF</label>
+                    <input type="text" id="cif" placeholder="Sample ID"
+                        class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-emerald-500 dark:bg-gray-700 dark:text-white">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                        data-i18n="vendors.form.address">Address</label>
+                    <input type="text" id="direccion" placeholder="Example address"
+                        class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-emerald-500 dark:bg-gray-700 dark:text-white">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                        data-i18n="vendors.form.email">Email</label>
+                    <input type="email" id="email" placeholder="vendor@example.com"
+                        class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-emerald-500 dark:bg-gray-700 dark:text-white">
+                </div>
+                <div class="flex gap-3 pt-4">
+                    <button type="button" onclick="closeVendorModal()"
+                        class="flex-1 px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 font-medium"
+                        data-i18n="vendors.form.cancel">Cancel</button>
+                    <button type="submit"
+                        class="flex-1 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-medium"
+                        data-i18n="vendors.form.save">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Vendor Costs -->
+    <div id="costs-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div
+            class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-6xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+
+            <!-- Header -->
+            <div class="p-6 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h2 id="costs-vendor-name" class="text-3xl font-bold text-gray-900 dark:text-white mb-2"></h2>
+                        <p id="costs-vendor-cif" class="text-sm text-gray-600 dark:text-gray-400"></p>
+                        <p id="costs-vendor-direccion" class="text-sm text-gray-600 dark:text-gray-400"></p>
+                        <p id="costs-vendor-email" class="text-sm text-gray-600 dark:text-gray-400"></p>
+                    </div>
+                    <button onclick="closeCostsModal()"
+                        class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Costs Content -->
+            <div class="p-6 overflow-y-auto flex-1">
+
+                <!-- Filters -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                            data-i18n="vendors.filters.month">Month</label>
+                        <select id="filter-month" onchange="filterCosts()"
+                            class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
+                            <option value="" data-i18n="vendors.filters.all">All</option>
+                            <option value="01">January</option>
+                            <option value="02">February</option>
+                            <option value="03">March</option>
+                            <option value="04">April</option>
+                            <option value="05">May</option>
+                            <option value="06">June</option>
+                            <option value="07">July</option>
+                            <option value="08">August</option>
+                            <option value="09">September</option>
+                            <option value="10">October</option>
+                            <option value="11">November</option>
+                            <option value="12">December</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                            data-i18n="vendors.filters.year">Year</label>
+                        <select id="filter-year" onchange="filterCosts()"
+                            class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
+                            <option value="2025">2025</option>
+                            <option value="2024">2024</option>
+                            <option value="2026">2026</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <button onclick="exportCostsCSV()"
+                            class="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center justify-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            <span data-i18n="vendors.filters.export">Export CSV</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Loading -->
+                <div id="costs-loading" class="hidden text-center py-12">
+                    <svg class="animate-spin h-12 w-12 mx-auto text-emerald-600" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                        </circle>
+                        <path class="opacity-75" fill="currentColor"
+                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                        </path>
+                    </svg>
+                    <p class="mt-4 text-gray-600 dark:text-gray-400" data-i18n="vendors.loading">Loading costs...</p>
+                </div>
+
+                <!-- Empty State -->
+                <div id="costs-empty" class="hidden text-center py-12">
+                    <svg class="w-24 h-24 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <p class="text-xl font-semibold text-gray-900 dark:text-white mb-2" data-i18n="vendors.costsEmptyTitle">No costs recorded for this vendor</p>
+                    <p class="text-gray-600 dark:text-gray-400" data-i18n="vendors.costsEmptyDesc">Costs will appear when guides record them</p>
+                </div>
+
+                <!-- Table Desktop -->
+                <div id="costs-table-container" class="hidden desktop-only overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50 dark:bg-gray-700">
+                            <tr>
+                                <th
+                                    class="px-4 py-3 text-left text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase">
+                                    <span data-i18n="vendors.table.date">Date</span></th>
+                                <th
+                                    class="px-4 py-3 text-left text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase">
+                                    <span data-i18n="vendors.table.slot">Slot</span></th>
+                                <th
+                                    class="px-4 py-3 text-left text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase">
+                                    <span data-i18n="vendors.table.guide">Guide</span></th>
+                                <th
+                                    class="px-4 py-3 text-left text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase">
+                                    <span data-i18n="vendors.table.pax">PAX</span></th>
+                                <th
+                                    class="px-4 py-3 text-left text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase">
+                                    <span data-i18n="vendors.table.amount">Amount</span></th>
+                                <th
+                                    class="px-4 py-3 text-left text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase">
+                                    <span data-i18n="vendors.table.ticket">Ticket</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="costs-table-body"
+                            class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Cards Mobile -->
+                <div id="costs-cards-container" class="hidden mobile-only space-y-4">
+                </div>
+
+                <!-- Total -->
+                <div class="mt-6 flex justify-end">
+                    <div class="bg-emerald-50 dark:bg-emerald-900/20 rounded-lg px-6 py-4">
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-1">Total:</p>
+                        <p class="text-3xl font-bold text-emerald-600 dark:text-emerald-400">
+                            <span id="costs-total">0.00 €</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Modal: Confirm Deactivate -->
+    <div id="confirm-modal"
+        class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-md w-full p-6">
+            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4" data-i18n="vendors.confirmTitle">Confirm deactivation</h3>
+            <p id="confirm-message" class="text-gray-600 dark:text-gray-400 mb-6"></p>
+            <div class="flex gap-3">
+                <button onclick="closeConfirmModal()"
+                    class="flex-1 px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-300">
+                    <span data-i18n="vendors.form.cancel">Cancel</span>
+                </button>
+                <button id="confirm-action-btn"
+                    class="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">
+                    <span data-i18n="vendors.confirmAction">Deactivate</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+    import { firebaseReady } from "/js/firebase-config.js";
+    firebaseReady.then(() => import("/js/manager-vendors.js"), () => {});
+  </script>
+    <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js')
+        .then(() => {});
+    }
+  </script>
+    <!-- Theme Logic -->
+    <script type="module" src="/js/theme-toggle.js"></script>
+    <script type="module" src="/js/manager-lang-toggle.js"></script>
+</body>
+
+</html>

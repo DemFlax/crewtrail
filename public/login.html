@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - %BRAND_NAME%</title>
+  
+  <!-- PWA Meta Tags -->
+  <meta name="theme-color" content="%BRAND_PRIMARY_COLOR%">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="%BRAND_NAME%">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+  
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/tailwind-prod.css">
+  <style>:root { --t-marca: #0f5c4d; --t-acento: #fbbf24; }</style>
+  <meta name="app-brand-name" content="%BRAND_NAME%">
+</head>
+<body class="bg-slate-900 flex items-center justify-center min-h-screen px-4">
+  <div class="bg-slate-800 p-8 sm:p-10 rounded-2xl shadow-2xl w-full max-w-md border border-slate-700">
+    <!-- Logo -->
+    <div class="flex justify-center mb-8">
+      <img src="/%BRAND_LOGO%" alt="%BRAND_NAME%" class="w-32 h-32 sm:w-40 sm:h-40">
+    </div>
+    
+    <!-- Título -->
+    <div class="text-center mb-8">
+      <h1 class="text-2xl sm:text-3xl font-bold text-white mb-2">%BRAND_NAME%</h1>
+      <p class="text-slate-400 text-sm">%BRAND_TAGLINE%</p>
+    </div>
+    
+    <div class="space-y-3 mb-6">
+      <button id="demo-login-manager" type="button" class="w-full font-semibold py-3 rounded-lg transition" style="background:var(--t-marca);color:var(--t-fondo)">Enter as manager</button>
+      <button id="demo-login-guide" type="button" class="w-full font-semibold py-3 rounded-lg border-2 transition" style="border-color:var(--t-acento);color:var(--t-acento)">Enter as guide</button>
+    </div>
+
+    <!-- Form -->
+    <form id="login-form" class="space-y-6">
+      <div>
+        <label class="block text-sm font-semibold text-slate-300 mb-2">Email *</label>
+        <input
+          type="email"
+          id="email"
+          required
+          class="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:border-cyan-500 transition placeholder-slate-400"
+          placeholder="you@example.com"
+        >
+      </div>
+      
+      <div>
+        <label class="block text-sm font-semibold text-slate-300 mb-2">Password *</label>
+        <input
+          type="password"
+          id="password"
+          required
+          class="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:border-cyan-500 transition placeholder-slate-400"
+          placeholder="••••••••"
+        >
+      </div>
+
+      <div class="flex justify-end">
+        <a href="/forgot-password.html" class="text-sm text-cyan-400 hover:text-cyan-300 transition">
+          Forgot your password?
+        </a>
+      </div>
+      
+      <button
+        type="submit"
+        id="sign-in-submit"
+        class="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-semibold py-3 rounded-lg transition duration-200 shadow-lg"
+      >
+        Sign In
+      </button>
+    </form>
+    
+    <div id="error" tabindex="-1" class="hidden mt-6 p-4 bg-red-900/50 border-l-4 border-red-500 text-red-200 rounded text-sm"></div>
+    
+    <!-- Footer -->
+    <div class="mt-8 text-center text-xs text-slate-500">
+      <p>© %BRAND_NAME% · <a href="mailto:%BRAND_CONTACT%">%BRAND_CONTACT%</a></p>
+      <p class="mt-1">%BRAND_TAGLINE%</p>
+    </div>
+  </div>
+  
+  <!-- PWA Service Worker Registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then(reg => console.log('SW registered'))
+          .catch(err => console.error('SW registration failed', err));
+      });
+    }
+  </script>
+  
+  <script type="module">
+    import { auth, firebaseReady } from './js/firebase-config.js';
+    import { signInWithEmailAndPassword, signInWithCustomToken } from 'firebase/auth';
+    import { getFunctions, httpsCallable } from 'firebase/functions';
+    firebaseReady.then(() => {
+
+    const demoButtons = {
+      manager: document.getElementById('demo-login-manager'),
+      guide: document.getElementById('demo-login-guide')
+    };
+    const demoCopy = localStorage.getItem('lang') === 'es'
+      ? { manager: 'Entrar como manager', guide: 'Entrar como guía', loading: 'Entrando…', error: 'No se ha podido entrar en la demo. Inténtalo de nuevo.' }
+      : { manager: 'Enter as manager', guide: 'Enter as guide', loading: 'Signing in…', error: 'Could not sign in to the demo. Try again.' };
+    document.documentElement.lang = localStorage.getItem('lang') === 'es' ? 'es' : 'en';
+    demoButtons.manager.textContent = demoCopy.manager;
+    demoButtons.guide.textContent = demoCopy.guide;
+    const submitBtn = document.getElementById('sign-in-submit');
+    let signInPending = false;
+
+    function beginSignIn() {
+      if (signInPending) return false;
+      signInPending = true;
+      demoButtons.manager.disabled = true;
+      demoButtons.guide.disabled = true;
+      submitBtn.disabled = true;
+      document.getElementById('error').classList.add('hidden');
+      return true;
+    }
+
+    function unlockSignIn() {
+      signInPending = false;
+      demoButtons.manager.disabled = false;
+      demoButtons.guide.disabled = false;
+      submitBtn.disabled = false;
+      demoButtons.manager.textContent = demoCopy.manager;
+      demoButtons.guide.textContent = demoCopy.guide;
+      submitBtn.textContent = 'Sign In';
+    }
+
+    async function redirectForRole(user) {
+      const token = await user.getIdTokenResult();
+      if (token.claims.role === 'manager') window.location.href = '/manager.html';
+      else if (token.claims.role === 'guide') window.location.href = '/guide.html';
+      else throw new Error('Role not configured');
+    }
+
+    for (const [role, button] of Object.entries(demoButtons)) {
+      button.addEventListener('click', async () => {
+        if (!beginSignIn()) return;
+        const errorDiv = document.getElementById('error');
+        button.textContent = demoCopy.loading;
+        try {
+          const result = await httpsCallable(getFunctions(), 'demoSignIn')({ role });
+          const credential = await signInWithCustomToken(auth, result.data.token);
+          await redirectForRole(credential.user);
+        } catch (error) {
+          console.error('Demo sign in error:', error);
+          unlockSignIn();
+          errorDiv.textContent = demoCopy.error;
+          errorDiv.classList.remove('hidden');
+          errorDiv.focus();
+        }
+      });
+    }
+    
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!beginSignIn()) return;
+      
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const errorDiv = document.getElementById('error');
+
+      submitBtn.textContent = 'Iniciando...';
+      
+      try {
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        await redirectForRole(userCredential.user);
+      } catch (error) {
+        console.error('Login error:', error);
+        
+        let errorMessage = 'Sign in failed';
+        
+        if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password') {
+          errorMessage = 'Incorrect email or password';
+        } else if (error.code === 'auth/user-not-found') {
+          errorMessage = 'User not found';
+        } else if (error.code === 'auth/too-many-requests') {
+          errorMessage = 'Too many attempts. Try again later';
+        } else if (error.message) {
+          errorMessage = error.message;
+        }
+        
+        errorDiv.textContent = errorMessage;
+        errorDiv.classList.remove('hidden');
+        errorDiv.focus();
+        unlockSignIn();
+      }
+    });
+    }, () => {});
+  </script>
+</body>
+</html>

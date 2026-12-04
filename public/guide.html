@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guide Dashboard - %BRAND_NAME%</title>
+
+  <!-- PWA Meta Tags -->
+  <meta name="theme-color" content="#334155">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="%BRAND_NAME%">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/tailwind-prod.css">
+  <script>
+    window.tailwind = window.tailwind || {};
+    tailwind.config = {
+      darkMode: 'class'
+    }
+  </script>
+  <link rel="stylesheet" href="/css/styles.css">
+  <meta name="app-brand-name" content="%BRAND_NAME%">
+</head>
+
+<body class="transition-colors duration-300">
+  <!-- NAV -->
+  <nav class="bg-blue-600 dark:bg-gray-800 text-white p-3 shadow-md">
+    <div class="container mx-auto px-4 py-3">
+      <div class="flex justify-between items-center">
+        <h1 id="page-title" class="text-lg sm:text-2xl font-bold">%BRAND_NAME%</h1>
+        <div class="flex items-center gap-3">
+          <button id="lang-toggle"
+            class="px-3 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-bold border border-white/20 transition-colors">
+            ES
+          </button>
+
+          <button id="theme-toggle"
+            class="p-2 bg-white/10 hover:bg-white/20 rounded-lg transition-colors border border-white/20">
+            <svg id="theme-icon-sun" class="w-5 h-5 text-yellow-300 hidden" fill="none" stroke="currentColor"
+              viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z">
+              </path>
+            </svg>
+            <svg id="theme-icon-moon" class="w-5 h-5 text-yellow-300 hidden" fill="none" stroke="currentColor"
+              viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+            </svg>
+          </button>
+
+          <button id="menu-toggle"
+            class="md:hidden p-2 bg-white/10 hover:bg-white/20 rounded-lg transition-colors border border-white/20">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
+          <button id="logout-btn"
+            class="hidden md:block px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg font-semibold text-sm transition-colors shadow-sm">
+            Log out
+          </button>
+        </div>
+      </div>
+
+      <div class="hidden md:flex mt-4 gap-2">
+        <a href="/guide.html"
+          class="flex items-center gap-2 px-4 py-2 bg-sky-500 rounded-lg font-medium shadow-sm transition-all border border-sky-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
+          Calendar
+        </a>
+        <a href="/tour-details.html"
+          class="flex items-center gap-2 px-4 py-2 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition-all font-medium">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
+            </path>
+          </svg>
+          Assignments
+        </a>
+        <a href="/my-invoices.html"
+          class="flex items-center gap-2 px-4 py-2 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition-all font-medium">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+            </path>
+          </svg>
+          Invoices
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MOBILE MENU -->
+  <div id="mobile-menu" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 md:hidden">
+    <div class="absolute right-0 top-0 bottom-0 w-72 bg-sky-600 dark:bg-gray-800 shadow-xl">
+      <div class="p-4 border-b border-sky-700 dark:border-gray-700 flex justify-between items-center">
+        <h3 class="text-white font-bold text-lg">Menu</h3>
+        <button id="close-menu" class="text-white p-2">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-4 space-y-2">
+        <a href="/guide.html"
+          class="flex items-center gap-3 px-4 py-3 bg-white/20 rounded-lg text-white font-medium">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
+          Calendar
+        </a>
+        <a href="/tour-details.html"
+          class="flex items-center gap-3 px-4 py-3 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition-all">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
+            </path>
+          </svg>
+          Assignments
+        </a>
+        <a href="/my-invoices.html"
+          class="flex items-center gap-3 px-4 py-3 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition-all">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+            </path>
+          </svg>
+          Invoices
+        </a>
+        <div class="pt-4 mt-4 border-t border-sky-700 dark:border-gray-700">
+          <button id="mobile-logout-btn"
+            class="w-full flex items-center gap-3 px-4 py-3 bg-red-600 hover:bg-red-700 rounded-lg text-white font-medium transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+              </path>
+            </svg>
+            Log out
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="container mx-auto p-3 sm:p-6 max-w-7xl">
+
+    <!-- Upcoming Assignments -->
+    <section id="upcoming-assignments" class="mb-4 sm:mb-6">
+      <div class="card rounded-xl shadow-md overflow-hidden">
+        <button id="assignments-toggle"
+          class="w-full flex items-center justify-between p-4 sm:p-5 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors group min-h-[60px]">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
+              <svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor"
+                viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+            </div>
+            <h2 id="upcoming-title" class="text-lg sm:text-xl font-bold">Upcoming Assignments</h2>
+          </div>
+          <svg id="assignments-chevron"
+            class="w-6 h-6 text-gray-400 group-hover:text-gray-600 dark:group-hover:text-slate-300 transition-all duration-200"
+            fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+        <div id="next-assignments"
+          class="px-4 pb-4 sm:px-5 sm:pb-5 hidden border-t border-gray-200 dark:border-slate-700">
+          <p class="text-gray-500 dark:text-slate-400 text-sm sm:text-base py-3">Loading...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Calendario -->
+    <section>
+      <div class="mb-4">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-10 h-10 rounded-lg bg-sky-100 dark:bg-sky-900/30 flex items-center justify-center">
+            <svg class="w-5 h-5 text-sky-600 dark:text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <h2 id="calendar-title" class="text-lg sm:text-xl font-bold">Shift Calendar</h2>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 sm:gap-3">
+          <select id="month-select"
+            class="rounded-lg px-3 py-3 text-sm font-medium focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all min-h-[44px]">
+            <option value="1">January</option>
+            <option value="2">February</option>
+            <option value="3">March</option>
+            <option value="4">April</option>
+            <option value="5">May</option>
+            <option value="6">June</option>
+            <option value="7">July</option>
+            <option value="8">August</option>
+            <option value="9">September</option>
+            <option value="10">October</option>
+            <option value="11">November</option>
+            <option value="12">December</option>
+          </select>
+          <select id="year-select"
+            class="rounded-lg px-3 py-3 text-sm font-medium focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all min-h-[44px]">
+          </select>
+          <select id="estado-filter"
+            class="rounded-lg px-3 py-3 text-sm font-medium focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all min-h-[44px]">
+            <option value="todos">📋 All</option>
+            <option value="LIBRE">✅ Available</option>
+            <option value="ASIGNADO">⭐ Assigned</option>
+            <option value="NO_DISPONIBLE">🚫 Blocked</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="calendar-grid" class="card rounded-xl shadow-md p-3 sm:p-5">
+        <p class="text-gray-500 dark:text-slate-400 text-sm sm:text-base">Loading calendar...</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast"
+    class="hidden fixed bottom-4 right-4 px-5 py-3 rounded-xl shadow-2xl text-white text-sm sm:text-base max-w-xs sm:max-w-md z-50 backdrop-blur-sm">
+    <p id="toast-message"></p>
+  </div>
+
+  <script type="module">
+    import { firebaseReady } from "/js/firebase-config.js";
+    firebaseReady.then(() => import("/js/guide-dashboard.js"), () => {});
+  </script>
+  <script type="module">
+    import { initGuideMenu } from '/js/guide-menu.js';
+    initGuideMenu();
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js')
+        .then(() => {});
+    }
+  </script>
+  <!-- Theme Logic -->
+  <script type="module" src="/js/theme-toggle.js"></script>
+</body>
+
+</html>
+

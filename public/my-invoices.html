@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Invoices - %BRAND_NAME%</title>
+
+  <meta name="theme-color" content="%BRAND_PRIMARY_COLOR%">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="%BRAND_NAME%">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/tailwind-prod.css">
+  <script>
+    window.tailwind = window.tailwind || {};
+    tailwind.config = {
+      darkMode: 'class'
+    }
+  </script>
+  <link rel="stylesheet" href="/css/styles.css">
+
+  <meta name="app-brand-name" content="%BRAND_NAME%">
+</head>
+
+<body class="bg-gray-50 dark:bg-gray-900">
+  <nav class="bg-blue-600 dark:bg-gray-800 text-white p-3 shadow-md">
+    <div class="container mx-auto px-4 py-3">
+      <div class="flex justify-between items-center">
+        <h1 id="page-title" class="text-lg sm:text-2xl font-bold">My Invoices</h1>
+        <div class="flex items-center gap-3">
+          <button id="lang-toggle"
+            class="px-3 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-bold border border-white/20 transition-colors">
+            ES
+          </button>
+
+          <button id="theme-toggle"
+            class="p-2 bg-white/10 hover:bg-white/20 rounded-lg transition-colors border border-white/20">
+            <svg id="theme-icon-sun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z">
+              </path>
+            </svg>
+            <svg id="theme-icon-moon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+            </svg>
+          </button>
+
+          <button id="menu-toggle"
+            class="md:hidden p-2 bg-white/10 hover:bg-white/20 rounded-lg transition-colors border border-white/20">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
+          <button id="logout-btn"
+            class="hidden md:block px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg font-semibold text-sm transition-colors shadow-sm">
+            Log out
+          </button>
+        </div>
+      </div>
+
+      <div class="hidden md:flex mt-4 gap-2">
+        <a href="/guide.html"
+          class="flex items-center gap-2 px-4 py-2 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition-all font-medium">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
+          Calendar
+        </a>
+        <a id="upcoming-assignments-link" href="/tour-details.html"
+          class="flex items-center gap-2 px-4 py-2 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition-all font-medium">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
+            </path>
+          </svg>
+          Assignments
+        </a>
+        <a href="/my-invoices.html"
+          class="flex items-center gap-2 px-4 py-2 bg-sky-500 rounded-lg font-medium shadow-sm transition-all border border-sky-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+            </path>
+          </svg>
+          Invoices
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MOBILE MENU -->
+  <div id="mobile-menu" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 md:hidden">
+    <div class="absolute right-0 top-0 bottom-0 w-72 bg-sky-600 dark:bg-gray-800 shadow-xl">
+      <div class="p-4 border-b border-sky-700 dark:border-gray-700 flex justify-between items-center">
+        <h3 class="text-white font-bold text-lg">Menu</h3>
+        <button id="close-menu" class="text-white p-2">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-4 space-y-2">
+        <a href="/guide.html"
+          class="flex items-center gap-3 px-4 py-3 hover:bg-white/10 rounded-lg text-white font-medium">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
+          Calendar
+        </a>
+        <a href="/tour-details.html"
+          class="flex items-center gap-3 px-4 py-3 hover:bg-white/10 rounded-lg text-white font-medium">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+          </svg>
+          Assignments
+        </a>
+        <a href="/my-invoices.html"
+          class="flex items-center gap-3 px-4 py-3 bg-white/20 rounded-lg text-white font-medium">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          </svg>
+          Invoices
+        </a>
+        <div class="pt-4 mt-4 border-t border-sky-700 dark:border-gray-700">
+          <button id="mobile-logout-btn"
+            class="w-full flex items-center gap-3 px-4 py-3 bg-red-600 hover:bg-red-700 rounded-lg text-white font-medium transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+            </svg>
+            Log out
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="container mx-auto p-3 sm:p-6 max-w-7xl">
+    <!-- Facturas Pendientes -->
+    <section class="mb-6">
+      <h2 id="pending-title" class="text-xl sm:text-2xl font-bold mb-4 dark:text-white">Reports Pending Review
+      </h2>
+      <div id="pending-invoices" class="space-y-3">
+        <p class="text-gray-500 dark:text-gray-400 text-sm sm:text-base">Loading...</p>
+      </div>
+    </section>
+
+    <!-- Awaiting Invoice -->
+    <section class="mb-6">
+      <h2 id="waiting-title" class="text-xl sm:text-2xl font-bold mb-4 dark:text-white">Waiting for Invoice Upload</h2>
+      <div id="waiting-invoices" class="space-y-3">
+        <p class="text-gray-500 dark:text-gray-400 text-sm sm:text-base">Loading...</p>
+      </div>
+    </section>
+
+    <!-- Historial -->
+    <section>
+      <h2 id="history-title" class="text-xl sm:text-2xl font-bold mb-4 dark:text-white">Invoice History</h2>
+      <div id="history-invoices" class="space-y-3">
+        <p class="text-gray-500 dark:text-gray-400 text-sm sm:text-base">Loading...</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Detalle Reporte -->
+  <div id="invoice-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
+      <div class="p-4 sm:p-6 border-b dark:border-gray-700 flex justify-between items-center">
+        <h3 id="modal-title" class="text-xl font-bold dark:text-white">Monthly Report</h3>
+        <button id="close-modal" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-6 overflow-y-auto max-h-[70vh]">
+        <!-- Datos Guide -->
+        <div class="mb-6 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+          <h4 id="guide-info-title" class="font-semibold mb-2 dark:text-white">Guide Information</h4>
+          <p id="modal-guide-name" class="text-sm dark:text-gray-300"></p>
+          <p id="modal-guide-email" class="text-sm text-gray-600 dark:text-gray-400"></p>
+          <p id="modal-month" class="text-sm font-medium mt-2 dark:text-white"></p>
+        </div>
+
+        <!-- Tabla Tours -->
+        <div class="overflow-x-auto mb-6">
+          <table class="w-full text-sm">
+            <thead class="bg-gray-100 dark:bg-gray-700">
+              <tr>
+                <th id="th-date" class="px-3 py-2 text-left dark:text-white">Date</th>
+                <th id="th-slot" class="px-3 py-2 text-left dark:text-white">Shift</th>
+                <th id="th-tour" class="px-3 py-2 text-left dark:text-white">Tour</th>
+                <th id="th-pax" class="px-3 py-2 text-center dark:text-white">PAX</th>
+                <th id="th-salary" class="px-3 py-2 text-right dark:text-white">Salary</th>
+              </tr>
+            </thead>
+            <tbody id="modal-tours-body" class="dark:text-gray-300">
+              <!-- Dinámico -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Desglose IVA -->
+        <div class="mb-6 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg space-y-2 text-sm">
+          <div class="flex justify-between">
+            <span id="base-label" class="dark:text-gray-300">Taxable Amount</span>
+            <span id="modal-base" class="font-semibold dark:text-white"></span>
+          </div>
+          <div class="flex justify-between">
+            <span id="iva-label" class="dark:text-gray-300">IVA (21%)</span>
+            <span id="modal-iva" class="font-semibold dark:text-white"></span>
+          </div>
+        </div>
+
+        <!-- Total -->
+        <div class="flex justify-between items-center p-4 bg-blue-50 dark:bg-blue-900 rounded-lg mb-6">
+          <span id="total-label" class="text-lg font-bold dark:text-white">TOTAL</span>
+          <span id="modal-total" class="text-2xl font-bold text-blue-600 dark:text-blue-300"></span>
+        </div>
+
+        <!-- Sección Aprobación/Rechazo -->
+        <div id="approval-section" class="hidden border-t dark:border-gray-700 pt-6">
+          <div class="flex gap-3">
+            <button id="reject-btn"
+              class="flex-1 bg-red-600 hover:bg-red-700 text-white px-4 py-3 rounded-lg font-semibold">
+              ✗ <span id="reject-text">Reject Report</span>
+            </button>
+            <button id="approve-btn"
+              class="flex-1 bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-lg font-semibold">
+              ✓ <span id="approve-text">Approve Report</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Info Esperando Upload -->
+        <div id="waiting-upload-section" class="hidden border-t dark:border-gray-700 pt-6">
+          <div class="bg-purple-50 dark:bg-purple-900/20 p-4 rounded-lg mb-4">
+            <p class="font-semibold text-purple-800 dark:text-purple-200 mb-2">⏱️ <span id="waiting-label">Report approved - Pending official invoice</span></p>
+            <p id="upload-deadline-text" class="text-sm text-gray-600 dark:text-gray-400"></p>
+          </div>
+          <button id="upload-invoice-btn"
+            class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-lg font-semibold">
+            📄 <span id="upload-text">Upload Official Invoice (PDF)</span>
+          </button>
+        </div>
+
+        <!-- Info Factura Aprobada -->
+        <div id="approved-info" class="hidden border-t dark:border-gray-700 pt-6">
+          <div class="bg-green-50 dark:bg-green-900 p-4 rounded-lg">
+            <p class="font-semibold text-green-800 dark:text-green-200 mb-2">✅ <span id="approved-label">Invoice Completed</span></p>
+            <p id="approved-number" class="text-sm dark:text-green-300"></p>
+            <p id="approved-date" class="text-sm text-gray-600 dark:text-gray-400"></p>
+            <a id="download-pdf" href="#" target="_blank"
+              class="text-sm text-blue-600 dark:text-blue-400 hover:underline mt-2 inline-block">
+              📄 <span id="download-text">View Invoice in Drive</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Info Rechazada -->
+        <div id="rejected-info" class="hidden border-t dark:border-gray-700 pt-6">
+          <div class="bg-red-50 dark:bg-red-900/20 p-4 rounded-lg">
+            <p class="font-semibold text-red-800 dark:text-red-200 mb-2">✗ <span id="rejected-label">Report Rejected</span></p>
+            <p id="rejection-comments" class="text-sm text-gray-700 dark:text-gray-300"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Rechazar -->
+  <div id="reject-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-md w-full p-6">
+      <h3 id="reject-modal-title" class="text-xl font-bold mb-4 dark:text-white">Reject Report</h3>
+      <label id="reject-comments-label" class="block text-sm font-medium mb-2 dark:text-gray-300">Reason for rejection</label>
+      <textarea id="reject-comments" rows="4" placeholder="Describe the issue found..."
+        class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded px-3 py-2 mb-4"></textarea>
+      <div class="flex gap-3">
+        <button id="cancel-reject-btn"
+          class="flex-1 bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded font-semibold">
+          Cancel
+        </button>
+        <button id="confirm-reject-btn"
+          class="flex-1 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded font-semibold">
+          Confirm Rejection
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Upload PDF -->
+  <div id="upload-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-md w-full p-6">
+      <h3 id="upload-modal-title" class="text-xl font-bold mb-4 dark:text-white">Upload Official Invoice</h3>
+
+      <div class="mb-4">
+        <label id="pdf-file-label" class="block text-sm font-medium mb-2 dark:text-gray-300">PDF file</label>
+        <input type="file" id="pdf-file-input" accept=".pdf"
+          class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded px-3 py-2">
+        <p id="pdf-help-text" class="text-xs text-gray-500 dark:text-gray-400 mt-1">PDF files only. Maximum 5MB</p>
+      </div>
+
+      <div class="flex gap-3">
+        <button id="cancel-upload-btn"
+          class="flex-1 bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded font-semibold">
+          Cancel
+        </button>
+        <button id="confirm-upload-btn"
+          class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded font-semibold">
+          Upload Invoice
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast"
+    class="hidden fixed bottom-4 right-4 px-4 py-2 sm:px-6 sm:py-3 rounded-lg shadow-lg text-white text-sm sm:text-base max-w-xs sm:max-w-md z-50">
+    <p id="toast-message"></p>
+  </div>
+
+  <script type="module">
+    import { firebaseReady } from "/js/firebase-config.js";
+    firebaseReady.then(() => import("/js/guide-invoices.js"), () => {});
+  </script>
+  <script type="module">
+    import { initGuideMenu } from '/js/guide-menu.js';
+    initGuideMenu();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js')
+        .then(() => {});
+    }
+  </script>
+  <!-- Theme Logic -->
+  <script type="module" src="/js/theme-toggle.js"></script>
+</body>
+
+</html>

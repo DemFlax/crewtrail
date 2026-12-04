@@ -1,0 +1,802 @@
+/* ========== GLOBAL FIXES ========== */
+html, body {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+/* ========== GOOGLE TRANSLATE CLEANUP ========== */
+.goog-te-banner-frame.skiptranslate,
+.goog-te-banner-frame {
+  display: none !important;
+}
+
+body {
+  top: 0 !important;
+}
+
+#google_translate_element,
+.goog-logo-link,
+.goog-te-gadget {
+  display: none !important;
+}
+
+.goog-te-gadget-icon {
+  display: none !important;
+}
+
+/* ========== BASE THEME (LIGHT MODE) ========== */
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+  color: #1e293b;
+  min-height: 100vh;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+/* ========== DARK MODE ========== */
+.dark body,
+.dark {
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%) !important;
+  color: #f1f5f9 !important;
+}
+
+/* ========== NAVBAR - LIGHT MODE ========== */
+.navbar {
+  background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);
+  border-bottom: 1px solid #1e3a8a;
+  transition: all 0.3s ease;
+}
+
+/* NAVBAR - DARK MODE */
+.dark .navbar {
+  background: linear-gradient(135deg, #0f172a 0%, #020617 100%) !important;
+  border-bottom: 1px solid #334155 !important;
+}
+
+/* ========== CARDS & PANELS ========== */
+/* Light Mode - explicit white backgrounds */
+html:not(.dark) .bg-white,
+html:not(.dark) .card,
+html:not(.dark) .panel {
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  color: #1e293b !important;
+}
+
+/* Dark Mode - dark backgrounds */
+.dark .bg-white,
+.dark .card,
+.dark .panel {
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+
+/* Ensure bg-gray-800 only applies in dark mode */
+html:not(.dark) .bg-gray-800 {
+  background-color: #ffffff !important;
+}
+.dark .bg-gray-800 {
+  background-color: #1e293b !important;
+}
+
+/* ========== BACKGROUNDS ========== */
+/* Note: These Tailwind classes work correctly in both modes via tailwind-prod.css */
+/* Only override specific cases where needed */
+
+/* DARK MODE specific overrides only */
+.dark .bg-slate-900 { background-color: #0f172a !important; }
+.dark .bg-slate-800 { background-color: #1e293b !important; }
+.dark .bg-gray-800 { background-color: #1e293b !important; }
+
+/* ========== TEXT COLORS - LIGHT MODE ========== */
+/* Explicit light mode colors to ensure visibility */
+.text-gray-900 { color: #111827 !important; }
+.text-gray-800 { color: #1f2937 !important; }
+.text-gray-700 { color: #374151 !important; }
+.text-gray-600 { color: #4b5563 !important; }
+.text-gray-500 { color: #6b7280 !important; }
+.text-gray-400 { color: #9ca3af !important; }
+.text-gray-200 { color: #e5e7eb !important; }
+
+/* TEXT COLORS - DARK MODE */
+.dark .text-gray-900 { color: #f1f5f9 !important; }
+.dark .text-gray-800 { color: #f1f5f9 !important; }
+.dark .text-gray-700 { color: #e2e8f0 !important; }
+.dark .text-gray-600 { color: #cbd5e1 !important; }
+.dark .text-gray-500 { color: #94a3b8 !important; }
+.dark .text-gray-400 { color: #6b7280 !important; }
+.dark .text-gray-200 { color: #e5e7eb !important; }
+
+/* ========== BORDERS - LIGHT MODE ========== */
+.border-slate-700 { border-color: #e2e8f0; }
+.border-slate-600 { border-color: #cbd5e1; }
+.border-gray-200 { border-color: #e5e7eb; }
+.border-gray-700 { border-color: #d1d5db; }
+
+/* BORDERS - DARK MODE */
+.dark .border-slate-700 { border-color: #334155 !important; }
+.dark .border-slate-600 { border-color: #475569 !important; }
+.dark .border-gray-200 { border-color: #334155 !important; }
+.dark .border-gray-700 { border-color: #475569 !important; }
+
+/* ========== INPUT NUMBER SPINNERS (HIDE) ========== */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* ========== INPUTS & SELECTS - LIGHT MODE ========== */
+input, select, textarea {
+  transition: all 0.2s ease;
+}
+
+/* Light mode: white background for inputs/selects */
+html:not(.dark) input,
+html:not(.dark) select,
+html:not(.dark) textarea {
+  background-color: #ffffff !important;
+  border: 1px solid #d1d5db !important;
+  color: #1e293b !important;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: #3b82f6 !important;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* Light mode: colored selects keep their colors */
+html:not(.dark) select[class*="bg-sky"] {
+  background-color: #0ea5e9 !important; /* sky-500 */
+  color: white !important;
+}
+html:not(.dark) select[class*="bg-red"] {
+  background-color: #ef4444 !important; /* red-500 */
+  color: white !important;
+}
+html:not(.dark) select[class*="bg-green"] {
+  background-color: #22c55e !important; /* green-500 */
+  color: white !important;
+}
+
+/* INPUTS & SELECTS - DARK MODE */
+.dark input,
+.dark select,
+.dark textarea {
+  background-color: #374151 !important; /* gray-700 */
+  border-color: #4b5563 !important;
+  color: #f1f5f9 !important;
+}
+
+.dark input:focus, .dark select:focus, .dark textarea:focus {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2) !important;
+}
+
+/* Dark mode: colored selects keep their colors */
+.dark select[class*="bg-sky"] {
+  background-color: #0284c7 !important; /* sky-600 */
+  color: white !important;
+}
+.dark select[class*="bg-red"] {
+  background-color: #dc2626 !important; /* red-600 */
+  color: white !important;
+}
+.dark select[class*="bg-green"] {
+  background-color: #16a34a !important; /* green-600 */
+  color: white !important;
+}
+
+/* ========== GUIDE CALENDAR TABLE - LIGHT MODE ========== */
+.guide-calendar-table {
+  table-layout: fixed;
+  width: 100%;
+  background-color: transparent !important;
+}
+
+.guide-calendar-table thead {
+  background-color: #f1f5f9;
+}
+
+.guide-calendar-table thead th {
+  background-color: #f1f5f9;
+  color: #475569;
+  border-color: #e2e8f0;
+  font-weight: 600;
+  padding: 12px 8px;
+}
+
+.guide-calendar-table tbody tr {
+  background-color: #ffffff;
+}
+
+.guide-calendar-table tbody tr:nth-child(even) {
+  background-color: #f8fafc;
+}
+
+.guide-calendar-table tbody td {
+  border-color: #e2e8f0;
+  color: #1e293b;
+  padding: 8px;
+}
+
+.guide-calendar-table tbody tr:hover {
+  background-color: #f1f5f9;
+}
+
+/* GUIDE CALENDAR TABLE - DARK MODE */
+.dark .guide-calendar-table thead {
+  background-color: #1e293b !important;
+}
+
+.dark .guide-calendar-table thead th {
+  background-color: #1e293b !important;
+  color: #cbd5e1 !important;
+  border-color: #334155 !important;
+}
+
+.dark .guide-calendar-table tbody tr {
+  background-color: #0f172a !important;
+}
+
+.dark .guide-calendar-table tbody tr:nth-child(even) {
+  background-color: #1a1f2e !important;
+}
+
+.dark .guide-calendar-table tbody td {
+  border-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+
+.dark .guide-calendar-table tbody tr:hover {
+  background-color: #1e293b !important;
+}
+
+/* ========== CALENDAR BUTTONS ========== */
+.calendar-btn {
+  min-height: 44px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 12px !important;
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  border-radius: 8px !important;
+  transition: all 0.2s ease !important;
+  touch-action: manipulation;
+}
+
+/* Buttons keep same colors in both modes */
+button[class*="bg-green"] {
+  background-color: #059669 !important;
+  color: white !important;
+}
+
+button[class*="bg-green"]:hover {
+  background-color: #047857 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+}
+
+button[class*="bg-blue"] {
+  background-color: #2563eb !important;
+  color: white !important;
+}
+
+button[class*="bg-blue"]:hover {
+  background-color: #1d4ed8 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+}
+
+button[class*="bg-red"] {
+  background-color: #dc2626 !important;
+  color: white !important;
+}
+
+button[class*="bg-red"]:hover {
+  background-color: #b91c1c !important;
+}
+
+button[class*="bg-gray"] {
+  background-color: #6b7280 !important;
+  color: white !important;
+}
+
+button[class*="bg-gray"]:hover {
+  background-color: #4b5563 !important;
+}
+
+/* ========== MANAGER CALENDAR - LIGHT MODE ========== */
+.calendar-container {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.calendar-table {
+  table-layout: auto;
+  min-width: 100%;
+  background-color: #ffffff;
+}
+
+.calendar-table thead {
+  background-color: #f1f5f9;
+}
+
+.calendar-table thead th {
+  background-color: #f1f5f9;
+  color: #475569;
+  border-color: #e2e8f0;
+}
+
+.calendar-table tbody tr {
+  background-color: #ffffff;
+}
+
+.calendar-table tbody tr:nth-child(even) {
+  background-color: #f8fafc;
+}
+
+.calendar-table tbody td {
+  border-color: #e2e8f0;
+  color: #1e293b;
+}
+
+/* MANAGER CALENDAR - DARK MODE */
+.dark .calendar-table {
+  background-color: #0f172a !important;
+}
+
+.dark .calendar-table thead {
+  background-color: #1e293b !important;
+}
+
+.dark .calendar-table thead th {
+  background-color: #1e293b !important;
+  color: #cbd5e1 !important;
+  border-color: #334155 !important;
+}
+
+.dark .calendar-table tbody tr {
+  background-color: #0f172a !important;
+}
+
+.dark .calendar-table tbody tr:nth-child(even) {
+  background-color: #1a1f2e !important;
+}
+
+.dark .calendar-table tbody td {
+  border-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+
+/* Row selected states */
+.row-selected {
+  background-color: rgba(59, 130, 246, 0.10) !important;
+}
+
+.dark .row-selected {
+  background-color: rgba(59, 130, 246, 0.20) !important;
+}
+
+/* Higher specificity to override .calendar-table tbody tr base background */
+.calendar-table tbody tr.row-selected {
+  background-color: rgba(59, 130, 246, 0.30) !important;
+  box-shadow: inset 4px 0 0 0 #2563eb !important;
+}
+
+.dark .calendar-table tbody tr.row-selected {
+  background-color: rgba(96, 165, 250, 0.40) !important;
+  box-shadow: inset 4px 0 0 0 #60a5fa !important;
+}
+
+.row-selected td {
+  color: #1e293b !important;
+  font-weight: 600 !important;
+}
+
+.dark .row-selected td {
+  color: #f1f5f9 !important;
+}
+
+/* ========== MANAGER VENDORS - LIGHT MODE ========== */
+.vendor-card {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  transition: all 0.3s ease;
+}
+
+.vendor-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+  border-color: #3b82f6 !important;
+}
+
+/* MANAGER VENDORS - DARK MODE */
+.dark .vendor-card {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+}
+
+.dark .vendor-card:hover {
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+}
+
+/* ========== MODALS - LIGHT MODE ========== */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+}
+
+.modal-content {
+  background: #ffffff !important;
+  margin: 2% auto;
+  padding: 0;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 16px;
+  width: 95%;
+  max-width: 1400px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+/* MODALS - DARK MODE */
+.dark .modal {
+  background-color: rgba(0, 0, 0, 0.75);
+}
+
+.dark .modal-content {
+  background: #0f172a !important;
+  border-color: #334155 !important;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+.close {
+  color: #64748b;
+  float: right;
+  font-size: 32px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: color 0.2s;
+  line-height: 1;
+  padding: 0 8px;
+}
+
+.close:hover {
+  color: #ef4444;
+}
+
+.dark .close {
+  color: #94a3b8;
+}
+
+/* ========== COSTS TABLE - LIGHT MODE ========== */
+.costs-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-top: 16px;
+}
+
+.costs-table thead th {
+  background: #f1f5f9 !important;
+  color: #64748b;
+  padding: 16px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.costs-table thead th:first-child {
+  border-radius: 8px 0 0 0;
+}
+
+.costs-table thead th:last-child {
+  border-radius: 0 8px 0 0;
+}
+
+.costs-table tbody tr {
+  background: #ffffff !important;
+  transition: background 0.2s;
+}
+
+.costs-table tbody tr:hover {
+  background: rgba(59, 130, 246, 0.05) !important;
+}
+
+.costs-table tbody td {
+  padding: 16px;
+  color: #334155;
+  border-top: 1px solid #e2e8f0;
+}
+
+/* COSTS TABLE - DARK MODE */
+.dark .costs-table thead th {
+  background: #1e293b !important;
+  color: #94a3b8;
+}
+
+.dark .costs-table tbody tr {
+  background: #1e293b !important;
+}
+
+.dark .costs-table tbody tr:hover {
+  background: rgba(59, 130, 246, 0.1) !important;
+}
+
+.dark .costs-table tbody td {
+  color: #e2e8f0;
+  border-top-color: #334155;
+}
+
+.costs-table tbody tr:last-child td:first-child {
+  border-radius: 0 0 0 8px;
+}
+
+.costs-table tbody tr:last-child td:last-child {
+  border-radius: 0 0 8px 0;
+}
+
+/* ========== FILTER SECTION - LIGHT MODE ========== */
+.empty-state {
+  text-align: center;
+  padding: 64px 24px;
+  color: #64748b;
+}
+
+.filter-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.filter-group label {
+  display: block;
+  color: #64748b;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.filter-group select {
+  width: 100%;
+  padding: 12px;
+  background: #ffffff !important;
+  border: 1px solid #d1d5db !important;
+  border-radius: 8px;
+  color: #1e293b;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.filter-group select:focus {
+  outline: none;
+  border-color: #3b82f6 !important;
+  background: #f8fafc !important;
+}
+
+/* FILTER SECTION - DARK MODE */
+.dark .filter-group label {
+  color: #94a3b8;
+}
+
+.dark .filter-group select {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #e2e8f0;
+}
+
+.dark .filter-group select:focus {
+  border-color: #3b82f6 !important;
+  background: #334155 !important;
+}
+
+/* ========== NAV BUTTONS - LIGHT MODE ========== */
+.nav-btn {
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  transition: all 0.2s ease;
+}
+
+.nav-btn:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.nav-btn.active {
+  background-color: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+/* ========== UNASSIGNED TOURS WRAP TITLE - DARK MODE ========== */
+.dark #tours-container details > summary {
+  background-color: #0f172a !important;
+  color: #e2e8f0 !important;
+}
+
+.dark #tours-container details > summary h3 {
+  color: #e2e8f0 !important;
+}
+
+/* ========== MOBILE RESPONSIVE ========== */
+@media (max-width: 768px) {
+  .desktop-only {
+    display: none !important;
+  }
+  
+  .guide-card {
+    font-size: 0.85rem;
+  }
+  
+  .guide-calendar-table th:first-child,
+  .guide-calendar-table td:first-child {
+    width: 30%;
+    font-size: 0.7rem !important;
+  }
+  
+  .guide-calendar-table th:nth-child(2),
+  .guide-calendar-table td:nth-child(2),
+  .guide-calendar-table th:nth-child(3),
+  .guide-calendar-table td:nth-child(3) {
+    width: 35%;
+  }
+  
+  .guide-calendar-table th,
+  .guide-calendar-table td {
+    padding: 8px 4px !important;
+    font-size: 0.75rem !important;
+    word-wrap: break-word;
+  }
+  
+  .calendar-btn {
+    padding: 8px 6px !important;
+    font-size: 0.75rem !important;
+    min-height: 44px !important;
+    white-space: normal;
+    line-height: 1.3;
+  }
+}
+
+/* ========== DESKTOP ========== */
+@media (min-width: 769px) {
+  .mobile-only {
+    display: none !important;
+  }
+  
+  .calendar-table {
+    font-size: 0.75rem;
+  }
+  
+  .calendar-table th,
+  .calendar-table td {
+    padding: 0.4rem !important;
+    white-space: nowrap;
+  }
+  
+  .calendar-table tbody tr:hover {
+    background-color: rgba(59, 130, 246, 0.08) !important;
+  }
+  
+  .dark .calendar-table tbody tr:hover {
+    background-color: rgba(148, 163, 184, 0.15) !important;
+  }
+  
+  .calendar-table tbody tr.row-selected:hover {
+    background-color: rgba(59, 130, 246, 0.12) !important;
+  }
+  
+  .dark .calendar-table tbody tr.row-selected:hover {
+    background-color: rgba(59, 130, 246, 0.15) !important;
+  }
+  
+  .calendar-table select {
+    font-size: 0.75rem !important;
+    padding: 0.3rem 0.5rem !important;
+    font-weight: 500 !important;
+  }
+  
+  .calendar-table td:first-child {
+    font-weight: 600 !important;
+    color: #334155 !important;
+    font-size: 0.8rem !important;
+  }
+  
+  .dark .calendar-table td:first-child {
+    color: #e2e8f0 !important;
+  }
+  
+  .calendar-table th {
+    font-weight: 600 !important;
+    color: #475569 !important;
+    font-size: 0.75rem !important;
+  }
+  
+  .dark .calendar-table th {
+    color: #e2e8f0 !important;
+  }
+}
+
+/* ========== PULL TO REFRESH iOS PWA ========== */
+@keyframes ptr-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.ptr {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 0 !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  pointer-events: none !important;
+  z-index: 9999 !important;
+  opacity: 0 !important;
+  transition: opacity 0.2s ease !important;
+}
+
+.ptr--pull,
+.ptr--release,
+.ptr--refresh {
+  opacity: 1 !important;
+  height: 70px !important;
+}
+
+.ptr--icon {
+  margin-top: 15px !important;
+  transition: all 0.2s ease !important;
+}
+
+.ptr--text {
+  display: none !important;
+}
+
+.ptr--pull .ptr--icon {
+  opacity: 0.4 !important;
+}
+
+.ptr--release .ptr--icon {
+  opacity: 1 !important;
+}
+
+body.refreshing {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+/* ========== THEME TOGGLE BUTTON ========== */
+#theme-toggle {
+  transition: all 0.2s ease;
+}
+
+#theme-toggle:hover {
+  transform: scale(1.1);
+}
+
+.navbar {
+  padding-top: env(safe-area-inset-top);
+}
+
+.bottom-nav {
+  padding-bottom: env(safe-area-inset-bottom);
+}

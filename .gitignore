@@ -1,0 +1,57 @@
+# Firebase
+.firebase/
+*-debug.log
+firebase-debug.log
+firestore-debug.log
+
+# Emulator data
+emulator-data/
+
+# Node
+node_modules/
+.env*
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build output / misc artifacts
+dist/
+logs*.txt
+tatus
+users.json
+mntuser-dataoutputsmockup-mobile.html
+firestore.rules.backup
+
+# Secrets y Keys
+*.key
+*.pem
+*.keystore
+*.jks
+*service-account*.json
+serviceAccountKey.json
+service-account-key.json
+.secrets/
+functions/serviceAccountKey.json
+functions/service-account-key.json
+
+# Environment variables
+functions/.env
+functions/.env.*
+
+# Scripts migración
+migrate-*.js
+migrate-*.cjs
+
+# Archivos de configuración que salen y no deben volver
+.firebaserc
+public/firebase-config.local.json
+.clasp.json
+
+functions/brand.generated.json
+public/assets/brand/apple-touch-icon.png

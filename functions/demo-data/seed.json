@@ -1,0 +1,37 @@
+{
+  "manager": { "id": "demo-manager", "name": "Marta Herrera", "email": "demo-manager@example.com" },
+  "guides": [
+    { "id": "demo-guide-1", "name": "Lucía Fernández", "email": "demo-guide-1@example.com" },
+    { "id": "demo-guide-2", "name": "Marco Rossi", "email": "demo-guide-2@example.com" },
+    { "id": "demo-guide-3", "name": "Elena Castro", "email": "demo-guide-3@example.com" },
+    { "id": "demo-guide-4", "name": "Hugo Martín", "email": "demo-guide-4@example.com" },
+    { "id": "demo-guide-5", "name": "Nora Jiménez", "email": "demo-guide-5@example.com" },
+    { "id": "demo-guide-6", "name": "Iván Soto", "email": "demo-guide-6@example.com" }
+  ],
+  "tours": [
+    { "id": "demo-tour-tapas", "title": "Tapas Walk" },
+    { "id": "demo-tour-market", "title": "Market Tour" },
+    { "id": "demo-tour-flamenco", "title": "Flamenco Night Tour" },
+    { "id": "demo-tour-retiro", "title": "Retiro Park Walk" }
+  ],
+  "vendors": [
+    { "id": "demo-vendor-rincon", "name": "Taberna El Rincón Dorado", "email": "demo-vendor-rincon@example.com" },
+    { "id": "demo-vendor-luna", "name": "Bodega Luna Nueva", "email": "demo-vendor-luna@example.com" },
+    { "id": "demo-vendor-mercado", "name": "Mercado Sabores Antiguos", "email": "demo-vendor-mercado@example.com" },
+    { "id": "demo-vendor-alma", "name": "Flamenco Studio Alma", "email": "demo-vendor-alma@example.com" }
+  ],
+  "bookings": [
+    { "id": "demo-booking-01", "tourId": "demo-tour-tapas", "dayOffset": -14, "slot": "T1", "pax": 6, "guideId": "demo-guide-1" },
+    { "id": "demo-booking-02", "tourId": "demo-tour-market", "dayOffset": -7, "slot": "MAÑANA", "pax": 4, "guideId": "demo-guide-2" },
+    { "id": "demo-booking-03", "tourId": "demo-tour-flamenco", "dayOffset": -3, "slot": "T3", "pax": 10, "guideId": "demo-guide-3" },
+    { "id": "demo-booking-04", "tourId": "demo-tour-retiro", "dayOffset": -1, "slot": "MAÑANA", "pax": 3 },
+    { "id": "demo-booking-05", "tourId": "demo-tour-tapas", "dayOffset": 0, "slot": "T2", "pax": 8, "guideId": "demo-guide-4" },
+    { "id": "demo-booking-06", "tourId": "demo-tour-market", "dayOffset": 1, "slot": "T1", "pax": 2 },
+    { "id": "demo-booking-07", "tourId": "demo-tour-flamenco", "dayOffset": 2, "slot": "T3", "pax": 5, "guideId": "demo-guide-5" },
+    { "id": "demo-booking-08", "tourId": "demo-tour-retiro", "dayOffset": 5, "slot": "MAÑANA", "pax": 7 },
+    { "id": "demo-booking-09", "tourId": "demo-tour-tapas", "dayOffset": 12, "slot": "T2", "pax": 4, "guideId": "demo-guide-6" },
+    { "id": "demo-booking-10", "tourId": "demo-tour-market", "dayOffset": 30, "slot": "T1", "pax": 6 },
+    { "id": "demo-booking-11", "tourId": "demo-tour-flamenco", "dayOffset": 45, "slot": "T3", "pax": 9, "guideId": "demo-guide-1" },
+    { "id": "demo-booking-12", "tourId": "demo-tour-retiro", "dayOffset": 60, "slot": "T1", "pax": 3 }
+  ]
+}

@@ -1,0 +1,12 @@
+:root {
+  --t-fondo: #ffffff;
+  --t-superficie: #f4f6f5;
+  --t-texto: #1a1f1e;
+  --t-texto-2: #4b5563;
+  --t-borde: #8a9490;
+  --t-error: #b91c1c;
+  --t-exito: #15803d;
+  --t-letra: system-ui, sans-serif;
+  --t-tam-texto: 1rem;
+  --t-tam-titulo: 1.5rem;
+}

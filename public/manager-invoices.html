@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoices - %BRAND_NAME%</title>
+
+    <meta name="theme-color" content="%BRAND_PRIMARY_COLOR%">
+    <link rel="manifest" href="/manifest.json">
+
+    <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/tailwind-prod.css">
+
+    <script>
+        window.tailwind = window.tailwind || {};
+    tailwind.config = { darkMode: 'class' }
+    </script>
+    <script>
+        if (localStorage.getItem('darkMode') === 'false') {
+            document.documentElement.classList.remove('dark');
+        } else {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
+    <link rel="stylesheet" href="/css/styles.css">
+  <meta name="app-brand-name" content="%BRAND_NAME%">
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+</head>
+
+<body class="bg-gray-50 dark:bg-gray-900 min-h-screen">
+
+    <nav class="navbar text-white shadow-xl relative z-40">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl font-bold text-white mb-1">Tour Management</h1>
+                    <p class="text-blue-200 text-sm">%BRAND_NAME%</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button id="lang-toggle" translate="no"
+                        class="px-3 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-xs font-bold text-slate-200 border border-slate-700 transition-colors min-h-[40px]">
+                        ES
+                    </button>
+
+                    <button id="theme-toggle"
+                        class="p-2 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors border border-slate-700">
+                        <svg id="theme-icon-moon" class="w-5 h-5 text-yellow-400" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z">
+                            </path>
+                        </svg>
+                        <svg id="theme-icon-sun" class="w-5 h-5 text-yellow-400 hidden" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z">
+                            </path>
+                        </svg>
+                    </button>
+
+                    <button id="menu-toggle"
+                        class="md:hidden p-2 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors border border-slate-700">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+
+                    <button id="logout-btn"
+                        class="hidden md:block px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg font-semibold text-sm transition-colors shadow-sm">
+                        Log out
+                    </button>
+                </div>
+            </div>
+
+            <div class="hidden md:flex mt-6 gap-2 overflow-x-auto pb-2">
+                <a href="/manager.html"
+                    class="flex items-center gap-2 px-4 py-2 bg-slate-800/50 hover:bg-slate-700 rounded-lg text-slate-300 hover:text-white transition-all text-sm font-medium border border-transparent hover:border-slate-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
+                        </path>
+                    </svg>
+                    Calendar
+                </a>
+                <a href="/manager-assignments.html"
+                    class="flex items-center gap-2 px-4 py-2 bg-slate-800/50 hover:bg-slate-700 rounded-lg text-slate-300 hover:text-white transition-all text-sm font-medium border border-transparent hover:border-slate-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01">
+                        </path>
+                    </svg>
+                    Assignments
+                </a>
+                <a href="/manager-unassigned-tours.html"
+                    class="flex items-center gap-2 px-4 py-2 bg-slate-800/50 hover:bg-slate-700 rounded-lg text-slate-300 hover:text-white transition-all text-sm font-medium border border-transparent hover:border-slate-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    Pending
+                </a>
+                <a href="/manager-guides.html"
+                    class="flex items-center gap-2 px-4 py-2 bg-slate-800/50 hover:bg-slate-700 rounded-lg text-slate-300 hover:text-white transition-all text-sm font-medium border border-transparent hover:border-slate-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z">
+                        </path>
+                    </svg>
+                    Guides
+                </a>
+                <a href="/manager-vendors.html"
+                    class="flex items-center gap-2 px-4 py-2 bg-slate-800/50 hover:bg-slate-700 rounded-lg text-slate-300 hover:text-white transition-all text-sm font-medium border border-transparent hover:border-slate-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4">
+                        </path>
+                    </svg>
+                    Vendors
+                </a>
+                <a href="/manager-invoices.html"
+                    class="flex items-center gap-2 px-4 py-2 bg-sky-600/90 text-white rounded-lg font-medium shadow-sm transition-all border border-sky-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                        </path>
+                    </svg>
+                    Invoices
+                </a>
+                <a href="/manager-inbox.html" class="flex items-center gap-2 px-4 py-2 bg-slate-800/50 hover:bg-slate-700 rounded-lg text-slate-300 hover:text-white transition-all text-sm font-medium border border-transparent hover:border-slate-600"><span data-i18n="nav.inbox">Demo inbox</span></a>
+            </div>
+        </div>
+    </nav>
+
+    <div id="mobile-menu" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 md:hidden">
+        <div class="absolute right-0 top-0 bottom-0 w-72 bg-sky-600 dark:bg-gray-800 shadow-xl">
+            <div class="p-4 border-b border-sky-700 dark:border-gray-700 flex justify-between items-center">
+                <h3 class="text-white font-bold text-lg">Menu</h3>
+                <button id="close-menu" class="text-white p-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="p-4 space-y-2">
+                <a href="/manager.html"
+                    class="flex items-center gap-3 px-4 py-3 hover:bg-white/10 rounded-lg text-white font-medium">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
+                        </path>
+                    </svg>
+                    Calendar
+                </a>
+                <a href="/manager-assignments.html"
+                    class="flex items-center gap-3 px-4 py-3 hover:bg-white/10 rounded-lg text-white font-medium">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01">
+                        </path>
+                    </svg>
+                    Assignments
+                </a>
+                <a href="/manager-unassigned-tours.html"
+                    class="flex items-center gap-3 px-4 py-3 hover:bg-white/10 rounded-lg text-white font-medium">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    Pending
+                </a>
+                <a href="/manager-guides.html"
+                    class="flex items-center gap-3 px-4 py-3 hover:bg-white/10 rounded-lg text-white font-medium">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z">
+                        </path>
+                    </svg>
+                    Guides
+                </a>
+                <a href="/manager-vendors.html"
+                    class="flex items-center gap-3 px-4 py-3 hover:bg-white/10 rounded-lg text-white font-medium">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4">
+                        </path>
+                    </svg>
+                    Vendors
+                </a>
+                <a href="/manager-invoices.html"
+                    class="flex items-center gap-3 px-4 py-3 bg-white/20 rounded-lg text-white font-medium">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                        </path>
+                    </svg>
+                    Invoices
+                </a>
+                <a href="/manager-inbox.html" class="flex items-center gap-3 px-4 py-3 hover:bg-white/10 rounded-lg text-white font-medium"><span data-i18n="nav.inbox">Demo inbox</span></a>
+                <button id="logout-btn-mobile"
+                    class="w-full flex items-center gap-3 px-4 py-3 bg-red-600 hover:bg-red-700 rounded-lg text-white font-semibold mt-4">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                        </path>
+                    </svg>
+                    Log out
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- Filtros -->
+        <section class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 mb-6">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" data-i18n-invoices="statusLabel">Status</label>
+                    <select id="status-filter"
+                        class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded px-3 py-2">
+                        <option value="ALL">All</option>
+                        <option value="MANAGER_REVIEW">Pending Review</option>
+                        <option value="PENDING_GUIDE_APPROVAL">Sent to Guides</option>
+                        <option value="WAITING_INVOICE_UPLOAD">Awaiting Invoice</option>
+                        <option value="UPLOAD_OVERDUE">Overdue</option>
+                        <option value="APPROVED">Approved</option>
+                        <option value="REJECTED">Rejected</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" data-i18n-invoices="guideLabel">Guide</label>
+                    <select id="guide-filter"
+                        class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded px-3 py-2">
+                        <option value="">All</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2" data-i18n-invoices="monthLabel">Month</label>
+                    <input type="month" id="month-filter"
+                        class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded px-3 py-2">
+                </div>
+            </div>
+
+            <!-- Botón generación manual -->
+            <div class="mt-4 flex justify-end">
+                <button id="generate-invoices-btn" type="button"
+                    class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed">
+                </button>
+            </div>
+        </section>
+
+        <!-- Lista Facturas -->
+        <section id="invoices-list" class="space-y-4">
+            <p class="text-gray-500 dark:text-gray-400" data-i18n-invoices="loading">Loading invoices...</p>
+        </section>
+    </main>
+
+    <!-- Modal Edición -->
+    <div id="edit-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-5xl w-full max-h-[90vh] overflow-hidden">
+
+            <div class="p-4 sm:p-6 border-b dark:border-gray-700 flex justify-between items-center">
+                <div>
+                    <h3 id="modal-title" class="text-xl font-bold dark:text-white" data-i18n-invoices="modalTitle">Review Report</h3>
+                    <p id="modal-subtitle" class="text-sm text-gray-600 dark:text-gray-400"></p>
+                </div>
+                <button id="close-modal" class="text-gray-500 hover:text-gray-700 dark:text-gray-400">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-4 sm:p-6 overflow-y-auto max-h-[70vh]">
+
+                <!-- Tours Tabla Editable -->
+                <div id="tours-table-container" class="mb-6">
+                    <h4 class="font-semibold mb-3 dark:text-white" data-i18n-invoices="toursMonth">Monthly Tours</h4>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-gray-100 dark:bg-gray-700">
+                                <tr>
+                                    <th class="px-3 py-2 text-left dark:text-white" data-i18n-invoices="dateCol">Date</th>
+                                    <th class="px-3 py-2 text-left dark:text-white" data-i18n-invoices="slotCol">Shift</th>
+                                    <th class="px-3 py-2 text-left dark:text-white" data-i18n-invoices="tourCol">Tour</th>
+                                    <th class="px-3 py-2 text-center dark:text-white" data-i18n-invoices="paxCol">PAX</th>
+                                    <th class="px-3 py-2 text-right dark:text-white" data-i18n-invoices="salaryCol">Salary</th>
+                                    <th class="px-3 py-2"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="tours-table-body" class="dark:text-gray-300">
+                                <!-- Dinámico -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <button id="add-extra-line"
+                        class="mt-3 text-sm text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 font-semibold flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                        </svg>
+                        <span data-i18n-invoices="addExtraLine">Add extra line</span>
+                    </button>
+                </div>
+
+                <!-- Total -->
+                <div class="flex justify-between items-center p-4 bg-sky-50 dark:bg-sky-900 rounded-lg mb-6">
+                    <span class="text-lg font-bold dark:text-white" data-i18n-invoices="totalLabel">TOTAL</span>
+                    <span id="modal-total" class="text-2xl font-bold text-sky-600 dark:text-sky-300">0.00€</span>
+                </div>
+
+                <!-- Comentarios Guide (si REJECTED) -->
+                <div id="guide-comments-section"
+                    class="hidden mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+                    <h4 class="font-semibold text-red-800 dark:text-red-300 mb-2" data-i18n-invoices="rejectionTitle">⚠️ Reason for Rejection</h4>
+                    <p id="guide-comments" class="text-sm text-gray-700 dark:text-gray-300"></p>
+                </div>
+
+                <!-- Sección Aprobación Manager (si PENDING_MANAGER_VERIFICATION) -->
+                <div id="manager-verification-section" class="hidden mb-6">
+                    <div
+                        class="p-6 bg-amber-50 dark:bg-amber-900/20 border-2 border-amber-300 dark:border-amber-700 rounded-lg">
+                        <h4 class="font-bold text-lg text-amber-900 dark:text-amber-300 mb-4 flex items-center gap-2">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span data-i18n-invoices="verificationTitle">Pending Invoice Verification</span>
+                        </h4>
+                        <div class="space-y-3 mb-4">
+                            <p class="text-sm text-gray-700 dark:text-gray-300">
+                                <strong data-i18n-invoices="reportTotalLabel">Report total:</strong>
+                                <span id="verification-total"
+                                    class="text-lg font-bold text-sky-600 dark:text-sky-400"></span>
+                            </p>
+                            <p class="text-sm text-gray-700 dark:text-gray-300">
+                                <strong data-i18n-invoices="invoicePdfLabel">Invoice PDF:</strong>
+                                <a id="verification-pdf-link" href="#" target="_blank"
+                                    class="ml-2 text-blue-600 dark:text-blue-400 hover:underline font-semibold">
+                                    <span data-i18n-invoices="viewPdf">📄 View PDF in Google Drive</span>
+                                </a>
+                            </p>
+                        </div>
+                        <!-- Campo de rechazo (oculto inicialmente) -->
+                        <div id="rejection-field" class="hidden mb-4">
+                            <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                                <span data-i18n-invoices="rejectionRequired">Reason for rejection (required)</span>
+                            </label>
+                            <textarea id="rejection-comments" rows="3"
+                                data-i18n-invoices-placeholder="rejectionPlaceholder"
+                                placeholder="e.g. The PDF total (325.00€) does not match the report (320.00€)"
+                                class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg px-3 py-2 text-sm">
+      </textarea>
+                        </div>
+                        <div class="flex gap-3">
+                            <button id="reject-invoice-btn"
+                                class="flex-1 bg-red-600 hover:bg-red-700 text-white px-4 py-3 rounded-lg font-semibold transition flex items-center justify-center gap-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                                <span data-i18n-invoices="rejectBtn">Reject Invoice</span>
+                            </button>
+                            <button id="approve-invoice-btn"
+                                class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-3 rounded-lg font-semibold transition flex items-center justify-center gap-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M5 13l4 4L19 7" />
+                                </svg>
+                                <span data-i18n-invoices="approveBtn">Approve and Send to Accounting</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Acciones -->
+                <div class="flex gap-3 mt-6 border-t dark:border-gray-700 pt-4">
+                    <button id="refresh-report-btn"
+                        class="flex-1 bg-sky-600 hover:bg-sky-700 text-white px-4 py-3 rounded-lg font-semibold flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        <span data-i18n-invoices="refreshBtn">Actualizar</span>
+                    </button>
+                    <button id="save-btn"
+                        class="flex-1 bg-gray-600 hover:bg-gray-700 text-white px-4 py-3 rounded-lg font-semibold">
+                        <span data-i18n-invoices="saveBtn">Save Changes</span>
+                    </button>
+                    <button id="send-to-guide-btn"
+                        class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-3 rounded-lg font-semibold">
+                        <span data-i18n-invoices="sendToGuideBtn">✓ Send to Guide for Approval</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed bottom-4 right-4 px-6 py-3 rounded-lg shadow-lg text-white z-50"></div>
+
+    <script type="module">
+    import { firebaseReady } from "/js/firebase-config.js";
+    firebaseReady.then(() => import("/js/manager-invoices.js?v=3"), () => {});
+  </script>
+    <!-- Theme Logic -->
+    <script type="module" src="/js/theme-toggle.js"></script>
+    <script type="module" src="/js/manager-lang-toggle.js"></script>
+</body>
+
+</html>
+
+

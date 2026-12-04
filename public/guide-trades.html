@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trades - %BRAND_NAME%</title>
+
+  <meta name="theme-color" content="%BRAND_PRIMARY_COLOR%">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="%BRAND_NAME%">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/tailwind-prod.css">
+  <script>
+    window.tailwind = window.tailwind || {};
+    tailwind.config = {
+      darkMode: 'class'
+    };
+  </script>
+  <link rel="stylesheet" href="/css/styles.css">
+  <meta name="app-brand-name" content="%BRAND_NAME%">
+</head>
+
+<body class="bg-gray-900">
+  <nav class="bg-blue-600 dark:bg-gray-800 text-white p-3 shadow-md">
+    <div class="container mx-auto px-4 py-3">
+      <div class="flex justify-between items-center">
+        <h1 id="page-title" class="text-lg sm:text-2xl font-bold">Trades</h1>
+        <div class="flex items-center gap-3">
+          <button id="lang-toggle"
+            class="px-3 py-2 bg-gray-700/40 hover:bg-gray-700/70 rounded-lg text-xs font-bold border border-gray-600 transition-colors">
+            ES
+          </button>
+
+          <button id="theme-toggle"
+            class="p-2 bg-gray-700/40 hover:bg-gray-700/70 rounded-lg transition-colors border border-gray-600">
+            <svg id="theme-icon-sun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z">
+              </path>
+            </svg>
+            <svg id="theme-icon-moon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+            </svg>
+          </button>
+
+          <button id="menu-toggle"
+            class="md:hidden p-2 bg-gray-700/40 hover:bg-gray-700/70 rounded-lg transition-colors border border-gray-600">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+
+          <button id="logout-btn"
+            class="hidden md:block px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg font-semibold text-sm transition-colors shadow-sm">
+            Log out
+          </button>
+        </div>
+      </div>
+
+      <div class="hidden md:flex mt-4 gap-2">
+        <a href="/guide.html"
+          class="flex items-center gap-2 px-4 py-2 rounded-lg text-white/80 hover:text-white hover:bg-gray-700/50 transition-all font-medium">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
+          Calendar
+        </a>
+        <a href="/tour-details.html"
+          class="flex items-center gap-2 px-4 py-2 rounded-lg text-white/80 hover:text-white hover:bg-gray-700/50 transition-all font-medium">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
+            </path>
+          </svg>
+          Assignments
+        </a>
+        <a href="/my-invoices.html"
+          class="flex items-center gap-2 px-4 py-2 rounded-lg text-white/80 hover:text-white hover:bg-gray-700/50 transition-all font-medium">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+            </path>
+          </svg>
+          Invoices
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <div id="mobile-menu" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 md:hidden">
+    <div class="absolute right-0 top-0 bottom-0 w-72 bg-sky-600 dark:bg-gray-800 shadow-xl">
+      <div class="p-4 border-b border-sky-700 dark:border-gray-700 flex justify-between items-center">
+        <h3 id="mobile-menu-title" class="text-white font-bold text-lg">Menu</h3>
+        <button id="close-menu" class="text-white p-2">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-4 space-y-2">
+        <a href="/guide.html"
+          class="flex items-center gap-3 px-4 py-3 hover:bg-gray-700/50 rounded-lg text-white font-medium">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
+          Calendar
+        </a>
+        <a href="/tour-details.html"
+          class="flex items-center gap-3 px-4 py-3 hover:bg-gray-700/50 rounded-lg text-white font-medium">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+          </svg>
+          Assignments
+        </a>
+        <a href="/my-invoices.html"
+          class="flex items-center gap-3 px-4 py-3 hover:bg-gray-700/50 rounded-lg text-white font-medium">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          </svg>
+          Invoices
+        </a>
+        <div class="pt-4 mt-4 border-t border-sky-700 dark:border-gray-700">
+          <button id="mobile-logout-btn"
+            class="w-full flex items-center gap-3 px-4 py-3 bg-red-600 hover:bg-red-700 rounded-lg text-white font-medium transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+            </svg>
+            <span id="mobile-logout-label">Log out</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="container mx-auto p-3 sm:p-6 max-w-7xl space-y-6">
+    <section class="bg-gray-800 rounded-2xl shadow-md p-5 sm:p-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-xl bg-sky-100 dark:bg-sky-900/30 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-sky-600 dark:text-sky-400" fill="none" stroke="currentColor"
+              viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M8 7h11m0 0l-3-3m3 3l-3 3M16 17H5m0 0l3-3m-3 3l3 3"></path>
+            </svg>
+          </div>
+          <div>
+            <h2 id="hero-title" class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Trade Marketplace</h2>
+            <p id="hero-description" class="mt-2 text-sm sm:text-base text-gray-600 dark:text-gray-300">
+              Post assigned tours, claim giveaways and propose trades with other guides.
+            </p>
+            <p id="read-only-note"
+              class="hidden mt-3 text-sm font-medium text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 rounded-lg px-3 py-2">
+              You are viewing this page in manager mode. Actions are disabled.
+            </p>
+          </div>
+        </div>
+        <button id="open-create-modal-btn"
+          class="inline-flex items-center justify-center gap-2 px-4 py-3 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-semibold transition-colors shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+          </svg>
+          <span id="publish-offer-label">Post tour</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="grid gap-6 xl:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between gap-4">
+          <div>
+            <h3 id="my-offers-title" class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">My posts</h3>
+            <p id="my-offers-subtitle" class="text-sm text-gray-600 dark:text-gray-400">Your latest offers and their status</p>
+          </div>
+          <span id="my-offers-count"
+            class="text-xs font-semibold uppercase tracking-wide text-sky-700 dark:text-sky-300 bg-sky-100 dark:bg-sky-900/30 px-3 py-1 rounded-full">0</span>
+        </div>
+        <div id="my-offers-list" class="space-y-4">
+          <div class="bg-gray-800 rounded-xl shadow-md p-5">
+            <p id="my-offers-loading" class="text-sm text-gray-500 dark:text-gray-400">Loading posts...</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <h3 id="marketplace-title" class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Marketplace
+          </h3>
+          <p id="marketplace-subtitle" class="text-sm text-gray-600 dark:text-gray-400">Open offers from other guides in real time</p>
+        </div>
+
+        <div class="bg-gray-800 rounded-xl shadow-md p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+            <div class="space-y-2">
+              <p id="market-filters-title" class="text-sm font-semibold text-gray-700 dark:text-gray-200">Filter by type</p>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-type-filter="ALL"
+                  class="type-filter-btn px-3 py-2 rounded-lg text-sm font-medium transition-colors"></button>
+                <button type="button" data-type-filter="GIVEAWAY"
+                  class="type-filter-btn px-3 py-2 rounded-lg text-sm font-medium transition-colors"></button>
+                <button type="button" data-type-filter="SWITCH"
+                  class="type-filter-btn px-3 py-2 rounded-lg text-sm font-medium transition-colors"></button>
+              </div>
+            </div>
+
+            <label class="block">
+              <span id="range-filter-label"
+                class="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">Date range</span>
+              <select id="range-filter"
+                class="w-full lg:w-52 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-900 text-white px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:border-transparent">
+                <option value="30">Next 30 days</option>
+                <option value="60">Next 60 days</option>
+                <option value="90">Next 90 days</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 text-sm">
+            <p id="market-summary" class="text-gray-600 dark:text-gray-400">Loading marketplace...</p>
+          </div>
+        </div>
+
+        <div id="marketplace-list" class="space-y-4">
+          <div class="bg-gray-800 rounded-xl shadow-md p-5">
+            <p id="marketplace-loading" class="text-sm text-gray-500 dark:text-gray-400">Loading marketplace...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="create-offer-modal"
+    class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-gray-800 rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden">
+      <div class="flex items-center justify-between gap-4 p-5 border-b border-gray-200 dark:border-gray-700">
+        <div>
+          <h3 id="create-modal-title" class="text-xl font-bold text-gray-900 dark:text-white">Post tour</h3>
+          <p id="create-modal-description" class="mt-1 text-sm text-gray-600 dark:text-gray-400">Choose an assigned tour and an offer type.</p>
+        </div>
+        <button id="close-create-modal"
+          class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-5 overflow-y-auto max-h-[70vh]">
+        <div class="space-y-2">
+          <p id="create-type-label" class="text-sm font-semibold text-gray-700 dark:text-gray-200">Offer type</p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="create-type-giveaway"
+              class="create-type-btn px-4 py-2 rounded-lg text-sm font-medium transition-colors" data-trade-type="GIVEAWAY"></button>
+            <button type="button" id="create-type-switch"
+              class="create-type-btn px-4 py-2 rounded-lg text-sm font-medium transition-colors" data-trade-type="SWITCH"></button>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <p id="create-shift-label" class="text-sm font-semibold text-gray-700 dark:text-gray-200">Your assigned tours</p>
+            <span id="create-selected-summary"
+              class="text-xs font-medium text-gray-500 dark:text-gray-400"></span>
+          </div>
+          <div id="create-shift-list" class="space-y-3">
+            <p class="text-sm text-gray-500 dark:text-gray-400">Loading tours...</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-3 p-5 border-t border-gray-200 dark:border-gray-700">
+        <button id="cancel-create-btn"
+          class="px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 font-medium">
+          Cancel
+        </button>
+        <button id="confirm-create-btn"
+          class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-semibold transition-colors">
+          Post tour
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="claim-modal"
+    class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-gray-800 rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
+      <div class="flex items-center justify-between gap-4 p-5 border-b border-gray-200 dark:border-gray-700">
+        <h3 id="claim-modal-title" class="text-xl font-bold text-gray-900 dark:text-white">Claim tour</h3>
+        <button id="close-claim-modal"
+          class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p id="claim-modal-message" class="text-sm text-gray-600 dark:text-gray-300">Are you sure you want to take this tour?</p>
+        <div id="claim-offer-summary" class="rounded-xl bg-gray-800 border border-gray-600 text-white p-4 text-sm"></div>
+      </div>
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-3 p-5 border-t border-gray-200 dark:border-gray-700">
+        <button id="cancel-claim-btn"
+          class="px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 font-medium">
+          Cancel
+        </button>
+        <button id="confirm-claim-btn"
+          class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition-colors">
+          Claim
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="switch-modal"
+    class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-gray-800 rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden">
+      <div class="flex items-center justify-between gap-4 p-5 border-b border-gray-200 dark:border-gray-700">
+        <div>
+          <h3 id="switch-modal-title" class="text-xl font-bold text-gray-900 dark:text-white">Propose trade
+          </h3>
+          <p id="switch-modal-description" class="mt-1 text-sm text-gray-600 dark:text-gray-400">Choose which of your tours to trade.</p>
+        </div>
+        <button id="close-switch-modal"
+          class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-5 overflow-y-auto max-h-[70vh]">
+        <div id="switch-offer-summary" class="rounded-xl bg-gray-800 border border-gray-600 text-white p-4 text-sm"></div>
+        <div>
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <p id="switch-shift-label" class="text-sm font-semibold text-gray-700 dark:text-gray-200">Select your
+              tour</p>
+            <span id="switch-selected-summary"
+              class="text-xs font-medium text-gray-500 dark:text-gray-400"></span>
+          </div>
+          <div id="switch-shift-list" class="space-y-3">
+            <p class="text-sm text-gray-500 dark:text-gray-400">Loading tours...</p>
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-3 p-5 border-t border-gray-200 dark:border-gray-700">
+        <button id="cancel-switch-btn"
+          class="px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 font-medium">
+          Cancel
+        </button>
+        <button id="confirm-switch-btn"
+          class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition-colors">
+          Propose trade
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"
+    class="hidden fixed bottom-4 right-4 px-5 py-3 rounded-xl shadow-2xl text-white text-sm sm:text-base max-w-xs sm:max-w-md z-[60] backdrop-blur-sm">
+    <p id="toast-message"></p>
+  </div>
+
+  <script type="module">
+    import { firebaseReady } from "/js/firebase-config.js";
+    firebaseReady.then(() => import("/js/guide-trades.js"), () => {});
+  </script>
+  <script type="module">
+    import { initGuideMenu } from '/js/guide-menu.js';
+    initGuideMenu();
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js')
+        .then(() => {});
+    }
+  </script>
+  <script type="module" src="/js/theme-toggle.js"></script>
+</body>
+
+</html>

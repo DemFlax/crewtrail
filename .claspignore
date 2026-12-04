@@ -1,0 +1,96 @@
+# ============================================================================
+# CLASP IGNORE — Whitelist-style: only Apps Script files go to live.
+# Only these files should push to the Apps Script project:
+#   - Código.js
+#   - appsscript.json
+# Everything else is ignored.
+# ============================================================================
+
+# Dependencies
+node_modules/**
+**/node_modules/**
+
+# Firebase / Cloud Functions
+functions/**
+.firebase/**
+.firebaserc
+firebase.json
+firestore.rules
+firestore.indexes.json
+
+# Frontend build
+public/**
+dist/**
+build/**
+src/**
+vite.config.js
+tailwind-input.css
+tailwind.config.js
+capacitor.config.json
+babel.config.cjs
+jest.config.cjs
+playwright.config.js
+
+# Temporary / scratch files
+tmp_audit.js
+tmp_*.js
+
+# Mobile native code (Capacitor)
+android/**
+ios/**
+
+# Tests & tooling
+tests/**
+__tests__/**
+__mocks__/**
+scripts/**
+.scripts/**
+.tmp_clones/**
+emulator-data/**
+
+# Backups
+backups/**
+*.backup
+*.backup.*
+
+# Agent/editor caches
+.agent/**
+.claude/**
+.vscode/**
+.git/**
+
+# Other directories
+DOCUMENTACIÓN/**
+CALENDAR_APP/**
+docs/**
+
+# Package manifests & locks
+package.json
+package-lock.json
+functions/package.json
+functions/package-lock.json
+
+# Environment / secrets / logs
+.env*
+.clasp.example.json
+.gcloudignore
+*.log
+*.txt
+
+# HTML (not part of Apps Script; app is web + mobile)
+*.html
+
+# Old / stale files
+configure-manager.cjs
+start-firebase.ps1
+tatus
+users.json
+config_old.js
+config_demo.txt
+config_orig.txt
+README.md
+projects.json
+debug_keystore_info*.txt
+find_translate.txt
+login_history.txt
+manager-unassigned-tours.js.safe
