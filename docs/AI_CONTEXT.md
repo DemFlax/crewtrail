@@ -217,20 +217,7 @@ main flows, and the Cloud Functions ↔ Apps Script contract in full.
 ## Build, run, and test
 
 <!-- ia_lab:generado comandos -->
-- Acceptance test PA-01, from the project root: `bash pruebas_aceptacion/pa_foto.sh`.
-- Acceptance test PA-02, from the project root: `bash pruebas_aceptacion/pa_construccion.sh`.
-- Acceptance test PA-03, from the project root: `python3 pruebas_aceptacion/pa_dependencias.py`.
-- Acceptance test PA-04, from the project root: `bash pruebas_aceptacion/pa_marca.sh`.
-- Acceptance test PA-05, from the project root: `bash pruebas_aceptacion/pa_idioma.sh`.
-- Acceptance test PA-06, from the project root: `bash pruebas_aceptacion/pa_config.sh`.
-- Acceptance test PA-07, from the project root: `python3 pruebas_aceptacion/pa_apps_script.py`.
-- Acceptance test PA-08, from the project root: `python3 pruebas_aceptacion/pa_lista_prohibida.py --alcance codigo`.
-- Acceptance test PA-09, from the project root: `bash pruebas_aceptacion/pa_bandeja.sh`.
-- Acceptance test PA-10, from the project root: `bash pruebas_aceptacion/pa_un_clic.sh`.
-- Acceptance test PA-11, from the project root: `bash pruebas_aceptacion/pa_simular.sh`.
-- Acceptance test PA-12, from the project root: `bash pruebas_aceptacion/pa_reinicio.sh`.
-- Acceptance test PA-13, from the project root: `python3 pruebas_aceptacion/pa_lista_prohibida.py --alcance todo`.
-- Documentation check (PA-14): `python3 pruebas_aceptacion/pa_docs_continuar.py ENC-20261105-03 README.md`.
+- Tests: `npm test` (Cloud Functions + web), `npm run test:emulators` (Firestore rules and integration, needs the Firestore emulator).
 - Command-line options in the code: `--sync`.
 - Configuration keys read by the code: `ACCOUNTING_EMAIL`, `API_KEY`, `APPS_SCRIPT_API_KEY`, `APPS_SCRIPT_URL`, `APP_URL`, `FIRESTORE_EMULATOR_HOST`, `HOSTING_URL`, `MANAGER_EMAIL`, `RL_COUNT`, `RL_WINDOW_START`, `SECOND_TURN_ALERT_EMAIL`, `SECOND_TURN_LOOKAHEAD_DAYS`, `SECOND_TURN_PAX_THRESHOLD`, `TOUR_EMAIL_CALLER_SERVICE_ACCOUNT`.
 <!-- ia_lab:fin comandos -->
@@ -443,7 +430,7 @@ below).
   always calls the deployed Apps Script Web App first and aborts before
   touching Firestore if that call fails, and the local `firebase.json`
   does not configure the Pub/Sub emulator needed to trigger an `onSchedule`
-  function by hand (see README.md's "Running it locally").
+  function by hand (see docs/SETUP.md).
 - Firestore security rules, the real deployment, the Apps Script Web App,
   and the service worker's offline behavior cannot be exercised by the
   project's own automated tests; they need a deployed or emulated Firebase

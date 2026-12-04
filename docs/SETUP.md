@@ -1,6 +1,6 @@
 # Crewtrail — local setup and deployment
 
-Back to the [README](../README.md).
+Back to the [README](../README.md) · [Español](SETUP.es.md)
 
 ## Running it locally
 

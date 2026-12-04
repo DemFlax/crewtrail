@@ -3,7 +3,7 @@
 This manual describes every screen of the app as it behaves today: what each
 screen is for, what each option does, how it behaves in each state, the
 messages a user can see, and what to do about them. For installation and
-deployment steps see [README.md](../README.md) and
+deployment steps see [SETUP.md](SETUP.md) and
 [docs/ARCHITECTURE.md](ARCHITECTURE.md). Quoted texts are copied from the
 code; where a text differs from this manual, the code is authoritative
 (cited as `file:lines`).
@@ -639,6 +639,6 @@ that tab loads or reloads a page.
 
 #### Where do I report an issue with this public build?
 
-See the Contact section in [README.md](../README.md).
+Open an issue in this repository on GitHub.
 
 <!-- ia_lab: ENC-20261105-03 -->

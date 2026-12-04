@@ -1,197 +1,149 @@
 # Crewtrail
 
-Plataforma de operaciones para empresas de tours. Un manager dirige el día a
-día de un negocio de tours — el calendario, qué guía lleva cada tour, quién
-está disponible, los intercambios entre guías cuando cambian los planes, lo
-que ha costado un tour en proveedores y lo que factura cada guía a fin de
-mes — desde una sola herramienta en vez de una mezcla de hojas de cálculo y
-mensajes. Los guías tienen su propia vista de lo que tienen asignado, su
-disponibilidad y sus facturas.
+[English](README.md) · **Español**
 
-Este repositorio es una versión pública y sin datos identificables: no
-lleva el nombre de la empresa real, datos de reservas reales ni credenciales
-de producción. Viene con un conjunto de datos de ejemplo y una forma propia
-de simular reservas nuevas, para poder probar todo el flujo de principio a
-fin sin una fuente de reservas real.
+[![Tests](https://github.com/DemFlax/crewtrail/actions/workflows/tests.yml/badge.svg)](https://github.com/DemFlax/crewtrail/actions/workflows/tests.yml)
 
-## Cómo está construida
+**Plataforma de operaciones para empresas de tours.** Una sola herramienta
+para el día a día de un negocio de tours: el calendario de tours, qué guía
+lleva cada tour, quién está disponible, los cambios de turno entre guías, los
+costes de proveedores de cada tour y la factura mensual de cada guía.
 
-- Frontend: HTML y JavaScript sencillos (sin framework), empaquetados con
-  [Vite](https://vitejs.dev/) y con estilos de [Tailwind CSS](https://tailwindcss.com/).
-- Backend: [Firebase](https://firebase.google.com/) — Hosting,
-  Authentication, Firestore y Cloud Functions en Node.js 22.
-- Calendario y almacenamiento de la demo: un proyecto de Google Apps Script
-  con los servicios avanzados de Calendar, Drive y Sheets activados,
-  desplegado como Web App, al que llaman las Cloud Functions como un proxy
-  de servidor a servidor.
+**Demo en vivo: https://crewtrail-demo.web.app**: pulsa *Enter as manager* o
+*Enter as guide*. No hace falta registrarse; los datos de la demo se
+reinician cada noche. La interfaz está en inglés por defecto y tiene selector
+de español.
 
-Ver [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (en inglés) para el
-esquema de Firestore, los flujos principales y el contrato entre las Cloud
-Functions y el Apps Script.
+> Crewtrail es la versión pública y anonimizada de un sistema que funciona en
+> producción en una empresa de food tours de Madrid. Se han quitado el nombre
+> de la empresa, las personas reales, las reservas y las credenciales; la demo
+> corre en su propio proyecto de Firebase con datos inventados.
 
-## Qué hace
+## El problema
 
-- *Manager*: ver el calendario, asignar un guía a un tour, gestionar los
-  registros de guías y proveedores, revisar los costes de proveedores y las
-  facturas mensuales de los guías.
-- *Guía*: ver los tours asignados, fijar la disponibilidad de la mañana,
-  ofrecer o reclamar un intercambio de turno, registrar los costes de
-  proveedores de un tour y seguir sus propias facturas.
-- *Simulate booking*: una acción solo del manager que crea una reserva de
-  demo al azar (tour, fecha, franja horaria y número de clientes) en el
-  calendario de la demo, para poder probar las partes de la app que
-  dependen de una reserva sin una fuente de reservas real.
-- *Demo inbox*: cada mensaje que la app enviaría por correo (los mensajes
-  al cliente antes y después del tour, los avisos de facturas, las
-  recuperaciones de contraseña, las alertas de disponibilidad y de segundo
-  turno) se escribe en una colección de Firestore en su lugar, y el manager
-  la lee desde una página de bandeja dentro de la propia app.
-- *Reinicio nocturno*: una vez al día los datos de la demo se
-  reconstruyen desde un archivo de semilla — guías, proveedores, tours,
-  eventos del calendario, turnos y un lote de reservas pasadas y futuras —
-  para que la demo siempre empiece desde un estado limpio y conocido.
+Una empresa de tours pequeña suele llevar la operación con una plataforma de
+reservas, un calendario compartido, hojas de cálculo y muchos mensajes de
+chat. El manager pasa horas cada semana asignando guías, persiguiendo
+disponibilidades, cuadrando lo pagado a restaurantes y mercados y revisando a
+mano las facturas de los guías. Los errores salen caros: un tour sin guía, un
+guía cobrado dos veces, un coste de proveedor que nadie apuntó.
+
+## Qué hace Crewtrail
+
+**Para el manager**
+- Calendario de todos los tours, con los guías asignados y los tours a los
+  que aún les falta uno.
+- Asignar guías, dividir grupos grandes en subgrupos con varios guías y
+  gestionar las fichas de guías y proveedores.
+- Costes de proveedores por tour, con los tickets guardados en Drive y las
+  filas escritas en una hoja de Sheets.
+- Facturas mensuales de los guías generadas automáticamente el día 1 a partir
+  de los tours que hizo cada guía y una tabla de salarios por tamaño de grupo,
+  con un flujo de aprobar / rechazar / subir la factura oficial y avisos de
+  plazo.
+- Avisos cuando un turno de tarde tiene suficientes clientes para abrir un
+  segundo y hay un guía libre para él, o cuando un guía retira una
+  disponibilidad con la que ya se contaba.
+
+**Para los guías**
+- Su propio panel: tours asignados, disponibilidad de mañana y tarde, y sus
+  facturas.
+- Intercambio de turnos: ofrecer un turno y que otro guía lo reclame, con
+  caducidad.
+- Registrar los costes de proveedores de un tour que han hecho.
+
+**Funciones solo de la demo**
+- Acceso con un clic como manager o como guía.
+- *Simulate booking*: crea una reserva aleatoria (tour, fecha, franja y
+  número de clientes) en el calendario de la demo, para probar los flujos que
+  dependen de reservas sin una fuente de reservas real.
+- *Demo inbox*: cada correo que enviaría la app (mensajes al cliente,
+  invitaciones, avisos de facturas, alertas) se escribe en una bandeja dentro
+  de la app.
+- Reinicio cada noche desde un archivo semilla, para que cada visitante
+  empiece desde un estado limpio.
+
+En producción, las reservas llegan de [Bookeo](https://www.bookeo.com/) a
+través de un escenario de [Make](https://www.make.com/); el código de esa
+integración (bloqueo de franjas y tratamiento de resultados) sigue en
+`functions/src/` con sus pruebas, pero la demo usa reservas simuladas.
+
+## Tecnología
+
+| Capa | Tecnología |
+|---|---|
+| Frontend | HTML y módulos de JavaScript sin framework, [Vite](https://vitejs.dev/), [Tailwind CSS](https://tailwindcss.com/), service worker para uso sin conexión, interfaz en inglés y español, tema claro y oscuro |
+| Backend | [Firebase](https://firebase.google.com/): Hosting, Authentication con roles en los claims, Firestore con reglas de seguridad, 40 Cloud Functions en Node.js 22 (callable, HTTP y programadas) |
+| Google Workspace | Un Web App de Apps Script (Calendar, Drive, Sheets) al que llaman las Cloud Functions como proxy entre servidores, con permisos mínimos |
+| Integraciones | Bookeo + webhook de Make (producción), Google Calendar |
+| Pruebas | Vitest, Jest + jsdom, `@firebase/rules-unit-testing`, emulador de Firestore, GitHub Actions |
 
 ## Arquitectura
 
 ```
  Navegador (manager / guía)
         |
-        |--servido por-->  Firebase Hosting (paquete estático de HTML/JS)
+        |--servido por-->  Firebase Hosting (HTML/JS estático)
         |
-        |--inicio de sesión / claims de rol-->  Firebase Auth
+        |--acceso / roles en claims-->  Firebase Auth
         |
         |--lee/escribe directamente (según firestore.rules)-->  Firestore
         |
         |--llama a-->  Cloud Functions (Node.js 22)
                        - funciones callable/HTTP que usa el frontend
-                       - funciones programadas (reinicio nocturno, facturas, alertas...)
+                       - funciones programadas (reinicio, facturas, avisos...)
                             |                              |
                             v                              v
-                       Firestore                Apps Script Web App
-                       (guides, shifts, vendors,  (calendario/Drive/Sheets de la demo)
-                        vendor_costs,              - Calendar: los tours como eventos
-                        guide_invoices,             - Drive: tickets de proveedores, facturas
-                        trade_offers, demo_inbox...)- Sheets: filas de costes de proveedores
+                       Firestore                Web App de Apps Script
+                       (guides, shifts, vendors,  (calendario, Drive, Sheets)
+                        vendor_costs,              - Calendar: tours como eventos
+                        guide_invoices,            - Drive: tickets, facturas
+                        trade_offers, ...)         - Sheets: filas de costes
 ```
 
-## Demo
+Modelo de seguridad: el navegador habla directamente con Firestore, así que
+el control de acceso vive en `firestore.rules` (por roles, todo denegado por
+defecto, y colecciones de sistema que solo escriben las Cloud Functions). Todo
+lo que toca dinero, a otros usuarios o Google Workspace pasa por una Cloud
+Function.
 
-- https://crewtrail-demo.web.app
+Más detalle (esquema de Firestore, flujos principales y el contrato entre
+Cloud Functions y Apps Script) en [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-Entra desde la página de acceso con cualquiera de los dos roles de demo; no
-hace falta contraseña para esas dos cuentas.
+## Pruebas
 
-## Ejecutarla en local
+Unas 500 pruebas automáticas, que
+[GitHub Actions](.github/workflows/tests.yml) ejecuta en cada push:
 
-1. Instalar las dependencias: `npm install` en la raíz del repositorio y en
-   `functions/`.
-2. Copiar `.firebaserc.example` como `.firebaserc` y copiar
-   `public/firebase-config.local.example.json` como
-   `public/firebase-config.local.json`; poner el mismo ID de proyecto en
-   los dos archivos (los emuladores separan los datos por proyecto, así
-   que el navegador y las Cloud Functions tienen que usar el mismo
-   proyecto; no hace falta un proyecto Firebase real para los emuladores).
-   El `apiKey`, `appId` y `messagingSenderId` de `firebase-config.local.json`
-   pueden quedarse con los valores de ejemplo.
-3. Arrancar los emuladores con ese mismo ID de proyecto:
-   ```
-   firebase emulators:start --project your-project-id
-   ```
-   Esto sirve las Cloud Functions en el puerto 5001, Firestore en el 8082,
-   Firebase Auth en el 9099, Hosting en el 5000, y la interfaz de los
-   emuladores. El emulador de Hosting sirve la carpeta `dist/` tal cual
-   (`hosting.public` de `firebase.json`), así que solo tiene algo que
-   servir después de `npm run build`.
-4. En otra terminal, ejecutar `npm run dev` para arrancar el servidor de
-   Vite. Este es el que habla con los emuladores en marcha:
-   `public/js/firebase-config.js` se conecta a los emuladores de Auth,
-   Firestore y Functions solo cuando la página la sirve el servidor de
-   Vite en `localhost`/`127.0.0.1` (`import.meta.env.DEV`). Una llamada se
-   salta el emulador de Functions incluso en este modo:
-   `public/js/completar-registro.js` llama a `assignGuideClaims` con un
-   `fetch` directo a
-   `https://us-central1-<projectId>.cloudfunctions.net/...`, así que esa
-   llamada siempre necesita una función `assignGuideClaims` desplegada de
-   verdad (o un sustituto) para completar el registro de un guía en local.
-5. Los emuladores arrancan vacíos y no hay forma puramente local de
-   llenarlos: la única función que escribe los datos de semilla,
-   `resetDemo`, siempre llama primero a la acción `resetDemoCalendar` del
-   Apps Script Web App desplegado y aborta sin tocar Firestore si esa
-   llamada falla (`functions/src/demo-reset.js:428-441`) — sin
-   `APPS_SCRIPT_URL` y `APPS_SCRIPT_API_KEY` apuntando a un Web App
-   desplegado de verdad, `callAppsScript` lanza
-   `APPS_SCRIPT_URL not configured` (`functions/src/shared.js:26`).
-   `firebase.json` tampoco
-   configura el emulador de Pub/Sub que necesita el emulador de Functions
-   para cargar una función `onSchedule`, y la interfaz de los emuladores no
-   tiene ninguna acción para lanzar una a mano. Los datos de semilla los
-   carga la ejecución nocturna de `resetDemo` en el proyecto desplegado, o
-   lanzando esa misma función desplegada a mano justo después del primer
-   despliegue (ver "Resumen del despliegue" más abajo), lo que necesita el
-   Apps Script Web App de la demo y sus dos secretos.
-6. Ejecutar las pruebas: `npm test` ejecuta las de Cloud Functions y las
-   de la web; `npm run test:emulators` ejecuta las reglas de Firestore y las
-   de integración contra el emulador de Firestore (necesita `firebase-tools`
-   y Java 11+).
+| Batería | Qué cubre | Comando |
+|---|---|---|
+| Cloud Functions (Vitest) | Facturas, tramos de salario, turnos, intercambios, avisos, integración de reservas, reinicio y simulación de la demo | `npm run test:functions` |
+| Web (Jest + jsdom) | Acceso, panel del guía, pantallas del manager, detalle de tour, contrato con Apps Script | `npm run test:web` |
+| Emulador de Firestore | Reglas de seguridad para cada rol y pruebas de integración contra un Firestore real | `npm run test:emulators` |
 
-Una construcción de producción (`npm run build`, servida por el emulador de
-Hosting o por Hosting real) no lee `firebase-config.local.json`
-directamente: en tiempo de ejecución, `loadFirebaseConfig`
-(`public/js/firebase-config.js:6-16`) primero intenta `/__/firebase/init.json`,
-que Firebase Hosting y su emulador sirven automáticamente para el proyecto
-con el que están corriendo, y solo recurre a `/firebase-config.local.json`
-si esa petición falla.
+`npm test` ejecuta las dos primeras; la del emulador necesita
+`firebase-tools` y Java 11+.
 
-## Resumen del despliegue
+## Montarla tú
 
-1. Crear un proyecto Firebase en el plan Blaze y activar Authentication,
-   Firestore y Hosting.
-2. Dar a la cuenta de servicio de Cloud Functions el rol
-   `Service Account Token Creator` (necesario para generar los tokens de
-   acceso de la demo).
-3. Crear el proyecto de Apps Script con `clasp`, fijar primero la propiedad
-   de script `API_KEY`, ejecutar `setupDemo()` una vez desde el editor de
-   Apps Script (crea el calendario de la demo, las carpetas de Drive y la
-   hoja de Sheets, y se niega a ejecutarse si `API_KEY` no está fijada
-   todavía), y desplegarlo como Web App.
-4. Fijar los secretos de Cloud Functions `APPS_SCRIPT_URL` y
-   `APPS_SCRIPT_API_KEY` con la URL y la clave de API de ese Web App.
-5. Construir y desplegar:
-   ```
-   npm run build
-   firebase deploy
-   ```
-   `firebase deploy` también pedirá el parámetro de Cloud Functions
-   `DEMO_FIREBASE_PROJECT_ID`: el ID del proyecto Firebase de este
-   despliegue de la demo. El reinicio nocturno solo borra las cuentas de
-   Firebase Auth que no son de la semilla cuando está corriendo en ese
-   proyecto; en cualquier otro caso deja todas las cuentas intactas.
-6. Lanzar la función de reinicio nocturno una vez a mano para que la demo
-   empiece con datos en vez de esperar a su primera ejecución programada.
+En [docs/SETUP.es.md](docs/SETUP.es.md) está cómo ejecutarla en local con los
+emuladores de Firebase y cómo desplegar tu propia copia. La marca (nombre,
+logo, colores y correo de contacto) se cambia en un solo archivo,
+`brand.config.json`.
 
-## Marca
+## Documentación
 
-El nombre, el lema, el logo, los colores y el correo de contacto que se
-muestran en toda la app salen de `brand.config.json`, en la raíz del
-repositorio. `npm run build` (a través de `npm run brand:sync`) lo valida y
-se niega a construir, con un mensaje de error claro, si falta un valor o no
-es válido — ver `scripts/brand.js` para las comprobaciones y los mensajes
-exactos (nombre obligatorio, longitud del lema, un archivo de logo que
-exista dentro de `public/`, colores en `#rrggbb` con suficiente contraste
-sobre blanco, y un correo de contacto bien formado).
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): esquema, flujos y contratos
+  (en inglés).
+- [docs/SETUP.es.md](docs/SETUP.es.md): instalación local y despliegue.
+- [docs/MANUAL.es.md](docs/MANUAL.es.md): manual de usuario.
+- [docs/AI_CONTEXT.md](docs/AI_CONTEXT.md): referencia del código para
+  asistentes de programación con IA (en inglés).
 
-## Más documentación
+## Autor
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (en inglés) — esquema de
-  Firestore, flujos y el contrato entre las Cloud Functions y el Apps
-  Script.
-- [README.md](README.md) — este documento en inglés.
-- [docs/MANUAL.es.md](docs/MANUAL.es.md) — manual de usuario.
-- [docs/AI_CONTEXT.md](docs/AI_CONTEXT.md) (en inglés) — referencia
-  adicional para este código.
-
-## Contacto
-
-- hello@example.com
-
-<!-- ia_lab: ENC-20261105-03 -->
+Diseñada, construida y mantenida por [@DemFlax](https://github.com/DemFlax)
+para una operación de tours real. El desarrollo parte de especificaciones y
+usa agentes de programación con IA: cada cambio empieza con una
+especificación escrita y pruebas de aceptación selladas, lo construye un
+agente y lo revisa otro de un proveedor distinto.

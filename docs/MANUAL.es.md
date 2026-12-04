@@ -3,8 +3,7 @@
 Este manual describe cada pantalla de la app tal como se comporta hoy: para
 qué sirve cada pantalla, qué hace cada opción, cómo se comporta en cada
 estado, los mensajes que puede ver un usuario y qué hacer con ellos. Para la
-instalación y el despliegue, ver [README.md](../README.md) (en inglés;
-[README.es.md](../README.es.md) en español) y
+instalación y el despliegue, ver [SETUP.es.md](SETUP.es.md) y
 [docs/ARCHITECTURE.md](ARCHITECTURE.md). Los textos citados están copiados
 del código; cuando un texto difiere de este manual, manda el código (citado
 como `archivo:líneas`).
@@ -674,7 +673,6 @@ cuando esa pestaña carga o recarga una página.
 
 #### ¿Dónde se informa de un problema con esta versión pública?
 
-Ver el apartado de contacto en [README.md](../README.md)
-([README.es.md](../README.es.md) en español).
+Abre una incidencia (issue) en este repositorio de GitHub.
 
 <!-- ia_lab: ENC-20261105-03 -->

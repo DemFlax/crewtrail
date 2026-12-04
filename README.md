@@ -1,5 +1,7 @@
 # Crewtrail
 
+**English** · [Español](README.es.md)
+
 [![Tests](https://github.com/DemFlax/crewtrail/actions/workflows/tests.yml/badge.svg)](https://github.com/DemFlax/crewtrail/actions/workflows/tests.yml)
 
 **Operations platform for tour companies.** One tool for the day-to-day of a
@@ -124,12 +126,12 @@ contact email) is set in a single file, `brand.config.json`.
 ## Documentation
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — schema, flows, contracts.
-- [docs/SETUP.md](docs/SETUP.md) — local setup and deployment.
+- [docs/SETUP.md](docs/SETUP.md) — local setup and deployment
+  ([Spanish](docs/SETUP.es.md)).
 - [docs/MANUAL.en.md](docs/MANUAL.en.md) — user manual
   ([Spanish](docs/MANUAL.es.md)).
 - [docs/AI_CONTEXT.md](docs/AI_CONTEXT.md) — codebase reference for AI
   coding assistants.
-- [README.es.md](README.es.md) — Spanish README.
 
 ## About
 
