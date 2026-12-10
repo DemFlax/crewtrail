@@ -84,6 +84,7 @@ function createInvoicesDb({
   existingInvoices = {}
 } = {}) {
   const savedInvoices = new Map(Object.entries(existingInvoices));
+  const createCalls = [];
   const setCalls = [];
 
   const db = {
@@ -122,6 +123,16 @@ function createInvoicesDb({
                 data: savedInvoices.get(invoiceId) || {}
               })
             ),
+            // Como en Firestore: create() falla con ALREADY_EXISTS (6) si el documento existe.
+            create: vi.fn(async (data) => {
+              if (savedInvoices.has(invoiceId)) {
+                const error = new Error(`6 ALREADY_EXISTS: Document already exists: guide_invoices/${invoiceId}`);
+                error.code = 6;
+                throw error;
+              }
+              savedInvoices.set(invoiceId, data);
+              createCalls.push({ invoiceId, data });
+            }),
             set: vi.fn(async (data) => {
               savedInvoices.set(invoiceId, data);
               setCalls.push({ invoiceId, data });
@@ -134,7 +145,7 @@ function createInvoicesDb({
     })
   };
 
-  return { db, savedInvoices, setCalls };
+  return { db, savedInvoices, createCalls, setCalls };
 }
 
 const invoiceVendorCostsStub = {
@@ -200,7 +211,7 @@ describe('generateGuideInvoicesForMonth', () => {
   });
 
   it('generates invoices for a month with two distinct shifts and calculates totalSalary from salary_table', async () => {
-    const { db, savedInvoices, setCalls } = createInvoicesDb({
+    const { db, savedInvoices, createCalls } = createInvoicesDb({
       guides: [
         { id: 'guide-1', estado: 'activo', nombre: 'Ana', email: 'ana@example.com' }
       ],
@@ -226,7 +237,7 @@ describe('generateGuideInvoicesForMonth', () => {
       errors: [],
       generatedGuides: [{ name: 'Ana', email: 'ana@example.com' }]
     });
-    expect(setCalls).toHaveLength(1);
+    expect(createCalls).toHaveLength(1);
     expect(invoice).toMatchObject({
       guideId: 'guide-1',
       guideName: 'Ana',
@@ -287,7 +298,7 @@ describe('generateGuideInvoicesForMonth', () => {
   });
 
   it('does not create guide_invoices when the month has no vendor_costs', async () => {
-    const { db, setCalls } = createInvoicesDb({
+    const { db, createCalls } = createInvoicesDb({
       guides: [
         { id: 'guide-1', estado: 'activo', nombre: 'Ana', email: 'ana@example.com' }
       ],
@@ -307,11 +318,11 @@ describe('generateGuideInvoicesForMonth', () => {
       generated: 0,
       errors: []
     });
-    expect(setCalls).toHaveLength(0);
+    expect(createCalls).toHaveLength(0);
   });
 
   it('keeps the invoice creation even when demo inbox summary fails', async () => {
-    const { db, savedInvoices, setCalls } = createInvoicesDb({
+    const { db, savedInvoices, createCalls } = createInvoicesDb({
       guides: [
         { id: 'guide-1', estado: 'activo', nombre: 'Ana', email: 'ana@example.com' }
       ],
@@ -332,7 +343,7 @@ describe('generateGuideInvoicesForMonth', () => {
     });
 
     expect(result.generated).toBe(1);
-    expect(setCalls).toHaveLength(1);
+    expect(createCalls).toHaveLength(1);
     expect(savedInvoices.get('REPORT_guide-1_2026-02')).toMatchObject({
       totalSalary: 50
     });
@@ -360,5 +371,70 @@ describe('generateGuideInvoicesForMonth', () => {
     expect(savedInvoices.get('REPORT_guide-1_2026-02')).toMatchObject({
       totalSalary: 101.11
     });
+  });
+
+  it('does not overwrite the report when generation runs twice for the same month', async () => {
+    const { db, savedInvoices, createCalls, setCalls } = createInvoicesDb({
+      guides: [
+        { id: 'guide-1', estado: 'activo', nombre: 'Ana', email: 'ana@example.com' }
+      ],
+      vendorCosts: [
+        { id: 'cost-1', guideId: 'guide-1', shiftId: '2026-02-03_T1', fecha: '2026-02-03', slot: 'T1', tourDescription: 'Tour 1', numPax: 5 }
+      ],
+      salaryRanges: [
+        { minPax: 0, maxPax: 10, pagoNeto: 50 }
+      ]
+    });
+    adminMock.getFirestore.mockImplementation(() => db);
+    const targetMonth = new Date(Date.UTC(2026, 1, 1));
+
+    const firstRun = await generateGuideInvoicesForMonth(targetMonth, { notifyManager: false });
+    const reportAfterFirstRun = savedInvoices.get('REPORT_guide-1_2026-02');
+    invoiceVendorCostsStub.sendEmail.mockClear();
+
+    const secondRun = await generateGuideInvoicesForMonth(targetMonth, { notifyManager: true });
+
+    expect(firstRun).toMatchObject({ generated: 1, errors: [] });
+    expect(secondRun).toEqual({
+      invoiceMonth: '2026-02',
+      generated: 0,
+      errors: [],
+      generatedGuides: []
+    });
+    expect(savedInvoices.get('REPORT_guide-1_2026-02')).toBe(reportAfterFirstRun);
+    expect(createCalls).toHaveLength(1);
+    expect(setCalls).toHaveLength(0);
+    expect(functionsMock.logger.info.mock.calls).toContainEqual(['Reporte ya existe, omitiendo', {
+      invoiceId: 'REPORT_guide-1_2026-02',
+      guideId: 'guide-1'
+    }]);
+    expect(invoiceVendorCostsStub.sendEmail).not.toHaveBeenCalled();
+  });
+
+  it('creates the report only once when two generations run at the same time', async () => {
+    const { db, savedInvoices, createCalls, setCalls } = createInvoicesDb({
+      guides: [
+        { id: 'guide-1', estado: 'activo', nombre: 'Ana', email: 'ana@example.com' }
+      ],
+      vendorCosts: [
+        { id: 'cost-1', guideId: 'guide-1', shiftId: '2026-02-03_T1', fecha: '2026-02-03', slot: 'T1', tourDescription: 'Tour 1', numPax: 5 }
+      ],
+      salaryRanges: [
+        { minPax: 0, maxPax: 10, pagoNeto: 50 }
+      ]
+    });
+    adminMock.getFirestore.mockImplementation(() => db);
+    const targetMonth = new Date(Date.UTC(2026, 1, 1));
+
+    const results = await Promise.all([
+      generateGuideInvoicesForMonth(targetMonth, { notifyManager: false }),
+      generateGuideInvoicesForMonth(targetMonth, { notifyManager: false })
+    ]);
+
+    expect(results.map((result) => result.generated).sort()).toEqual([0, 1]);
+    expect(results.flatMap((result) => result.errors)).toEqual([]);
+    expect(createCalls).toHaveLength(1);
+    expect(setCalls).toHaveLength(0);
+    expect(savedInvoices.get('REPORT_guide-1_2026-02')).toMatchObject({ totalSalary: 50 });
   });
 });
