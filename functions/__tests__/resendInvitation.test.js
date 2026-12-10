@@ -29,8 +29,6 @@ const taskQueueEnqueueMock = vi.fn(async () => undefined);
 const vendorCostsStub = {
 
   sendEmail: vi.fn(async () => true),
-  registerVendorCost: vi.fn(),
-  calculateSalaryPreview: vi.fn(),
   generateGuideInvoices: vi.fn(),
   managerSendToGuide: vi.fn(),
   guideApproveReport: vi.fn(),

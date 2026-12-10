@@ -69,6 +69,10 @@ describe('monthly invoice characterization', () => {
       if (name === 'vendor_costs') return query(costs);
       if (name === 'guide_invoices') return { doc(id) { return {
         async get() { return { exists: saved.has(id) }; },
+        async create(value) {
+          if (saved.has(id)) throw Object.assign(new Error('6 ALREADY_EXISTS'), { code: 6 });
+          saved.set(id, value);
+        },
         async set(value) { saved.set(id, value); }
       }; } };
       throw new Error(`Unexpected collection ${name}`);

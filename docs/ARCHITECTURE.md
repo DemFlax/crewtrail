@@ -128,7 +128,10 @@ each active guide, it collects that guide's `vendor_costs` for the previous
 month, computes each tour's pay from `config/salary_table`, aggregates them
 into one `guide_invoices/REPORT_{guideId}_{month}` document, and emails the
 manager a summary through `demo_inbox` (or a "no data" notice if no guide
-had any costs that month).
+had any costs that month). The report is written with Firestore's
+`create()`, which fails if the document already exists: if the scheduled
+run and `manualGenerateGuideInvoices` overlap, the second one skips that
+report instead of overwriting it, and does not count it as an error.
 
 ### Second-turn alert
 

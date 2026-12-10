@@ -10,6 +10,8 @@ const { sendEmail, getEmailTemplate, calculateSalary } = require('./vendor-costs
 const appsScriptUrl = defineSecret('APPS_SCRIPT_URL');
 const appsScriptKey = defineSecret('APPS_SCRIPT_API_KEY');
 const ACCOUNTING_EMAIL = process.env.ACCOUNTING_EMAIL || 'accounting@example.com';
+// Código gRPC con el que Firestore rechaza create() cuando el documento ya existe.
+const GRPC_ALREADY_EXISTS = 6;
 
 async function uploadToGoogleDrive(params) {
   const APPS_SCRIPT_URL = appsScriptUrl.value();
@@ -344,27 +346,32 @@ async function generateGuideInvoicesForMonth(targetMonthDate, { notifyManager = 
 
       const invoiceId = `REPORT_${guideId}_${invoiceMonth}`;
       const invoiceRef = db.collection('guide_invoices').doc(invoiceId);
-      const invoiceExists = await invoiceRef.get();
 
-      if (invoiceExists.exists) {
-        logger.info('Reporte ya existe, omitiendo', { invoiceId, guideId });
-        continue;
+      // create() comprueba y escribe en una sola operación: falla si el reporte
+      // ya existe. Si coinciden el cron y manualGenerateGuideInvoices, la segunda
+      // ejecución no puede sobrescribir el reporte que creó la primera.
+      try {
+        await invoiceRef.create({
+          invoiceId,
+          guideId,
+          guideName: guide.nombre,
+          guideEmail: guide.email,
+          guideDni: guide.dni || '',
+          month: invoiceMonth,
+          tours,
+          totalSalary: parseFloat(totalSalary.toFixed(2)),
+          status: 'MANAGER_REVIEW',
+          editedByManager: false,
+          createdAt: FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp()
+        });
+      } catch (createError) {
+        if (createError.code === GRPC_ALREADY_EXISTS) {
+          logger.info('Reporte ya existe, omitiendo', { invoiceId, guideId });
+          continue;
+        }
+        throw createError;
       }
-
-      await invoiceRef.set({
-        invoiceId,
-        guideId,
-        guideName: guide.nombre,
-        guideEmail: guide.email,
-        guideDni: guide.dni || '',
-        month: invoiceMonth,
-        tours,
-        totalSalary: parseFloat(totalSalary.toFixed(2)),
-        status: 'MANAGER_REVIEW',
-        editedByManager: false,
-        createdAt: FieldValue.serverTimestamp(),
-        updatedAt: FieldValue.serverTimestamp()
-      });
 
       logger.info('Reporte generado', {
         invoiceId,
