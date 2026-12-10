@@ -123,8 +123,6 @@ exports.deleteShifts = shiftsModule.deleteShifts;
 // =========================================
 // VENDOR COSTS MODULE - VERIFACTU
 // =========================================
-exports.registerVendorCost = vendorCosts.registerVendorCost;
-exports.calculateSalaryPreview = vendorCosts.calculateSalaryPreview;
 exports.generateGuideInvoices = guideInvoices.generateGuideInvoices;
 exports.managerSendToGuide = guideInvoices.managerSendToGuide;
 exports.guideApproveReport = guideInvoices.guideApproveReport;
