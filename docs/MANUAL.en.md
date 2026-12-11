@@ -383,16 +383,16 @@ the two guest messages, and when, is in the previous paragraph.
 | `⚠️ Missing cost records: <tour> (<date>)` | Reminds a guide they have not logged vendor costs for a past tour (`functions/src/cron-vendor-checks.js:169`). |
 | `ℹ️ Shift generation <month> - No active guides` | The monthly shift generator found no active guides (`functions/src/shifts.js:222`). |
 | `❌ Critical error generating shifts <month>` | The monthly shift generator failed (`functions/src/shifts.js:358`). |
-| `❌ Error generating reports <month>` | The monthly invoice generator failed (`functions/src/guide-invoices.js:164`). |
-| `Report generation summary <month>: <n> created[ with issues]` | Sent to the manager after the monthly invoice generator finishes (`functions/src/guide-invoices.js:380`). |
-| `Service Report <month> - Review required` | A guide's monthly report is ready for the guide to review (`functions/src/guide-invoices.js:645`). |
-| `Report approved - Upload your VERIFACTU invoice` | The guide approved their report and must now upload the PDF (`functions/src/guide-invoices.js:731`). |
-| `Report rejected by guide: <guide>` | Sent to the manager when a guide rejects their report (`functions/src/guide-invoices.js:823`). |
-| `Invoice pending review: <guide> - <month>` | Sent to the manager once a guide uploads their PDF (`functions/src/guide-invoices.js:936`). |
-| `Guide invoice <guide> - <month>` | Sent to accounting when the manager approves an invoice (`functions/src/guide-invoices.js:1077`). |
-| `Invoice <month> approved ✓` | Sent to the guide when their invoice is approved (`functions/src/guide-invoices.js:1105`). |
-| `⚠️ Invoice <month> rejected - Action required` | Sent to the guide when their invoice is rejected (`functions/src/guide-invoices.js:1225`). |
-| `[Resend] Guide invoice <guide> - <month>` | The manager resends the accounting notification (`functions/src/guide-invoices.js:1321`). |
+| `❌ Error generating reports <month>` | The monthly invoice generator failed (`functions/src/guide-invoices.js:165`). |
+| `Report generation summary <month>: <n> created[ with issues]` | Sent to the manager after the monthly invoice generator finishes (`functions/src/guide-invoices.js:381`). |
+| `Service Report <month> - Review required` | A guide's monthly report is ready for the guide to review (`functions/src/guide-invoices.js:646`). |
+| `Report approved - Upload your VERIFACTU invoice` | The guide approved their report and must now upload the PDF (`functions/src/guide-invoices.js:732`). |
+| `Report rejected by guide: <guide>` | Sent to the manager when a guide rejects their report (`functions/src/guide-invoices.js:824`). |
+| `Invoice pending review: <guide> - <month>` | Sent to the manager once a guide uploads their PDF (`functions/src/guide-invoices.js:937`). |
+| `Guide invoice <guide> - <month>` | Sent to accounting when the manager approves an invoice (`functions/src/guide-invoices.js:1078`). |
+| `Invoice <month> approved ✓` | Sent to the guide when their invoice is approved (`functions/src/guide-invoices.js:1106`). |
+| `⚠️ Invoice <month> rejected - Action required` | Sent to the guide when their invoice is rejected (`functions/src/guide-invoices.js:1226`). |
+| `[Resend] Guide invoice <guide> - <month>` | The manager resends the accounting notification (`functions/src/guide-invoices.js:1322`). |
 
 ## Guide screens
 
