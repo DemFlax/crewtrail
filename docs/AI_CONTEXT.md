@@ -87,6 +87,7 @@ main flows, and the Cloud Functions ↔ Apps Script contract in full.
 - `functions/__tests__/bookeoMakeResults.test.js` (86 lines).
 - `functions/__tests__/bookeoRateLimiting.test.js` (990 lines): `loadCommonJsModule` `functions/__tests__/bookeoRateLimiting.test.js:9-26`; `createTimestampLike` `:28-33`; `createSnapshot` `:35-42`; `createBookeoDb` `:44-185`; `mergeFields` `:49-56`; `createBlockRef` `:58-82`; `update` `:76-79`; `forEach` `:111-113`; `forEach` `:146-148`; `runTransaction` `:162-176`; `getAll` `:177-180`; `createMockResponse` `:187-201`; `status` `:191-194`; `json` `:195-198`; `setupWorkerDb` `:720-725`.
 - `functions/__tests__/booking-state-characterization.test.js` (123 lines): `loadBookeoHelpers` `functions/__tests__/booking-state-characterization.test.js:5-32`; `collection` `:95-105`; `doc` `:99-103`.
+- `functions/__tests__/deleteFromGoogleDrive.test.js` (134 lines): `loadCommonJsModule` `functions/__tests__/deleteFromGoogleDrive.test.js:12-29`; `allLoggedText` `:67-73`; `mockFetchResponse` `:75-84`.
 - `functions/__tests__/demoAuth.test.js` (113 lines): `loadDemoAuth` `functions/__tests__/demoAuth.test.js:5-28`.
 - `functions/__tests__/demoMail.test.js` (37 lines): `inbox` `functions/__tests__/demoMail.test.js:3-18`; `collection` `:6-15`; `add` `:9-13`.
 - `functions/__tests__/demoReset.test.js` (715 lines): `createFakeDb` `functions/__tests__/demoReset.test.js:5-57`; `docRef` `:8-15`; `createFakeAuth` `:59-86`; `loadDemoReset` `:88-110`.
@@ -124,7 +125,7 @@ main flows, and the Cloud Functions ↔ Apps Script contract in full.
 - `functions/src/demo-reset.js` (620 lines): `normalizeToday` `functions/src/demo-reset.js:62-68`; `sumDays` `:70-74`; `madridOffset` `:76-83`; `getTimeZoneOffsetMilliseconds` `:89-102`; `madridInstant` `:104-115`; `addMinutes` `:117-121`; `rowId` `:125-129`; `processNamedList` `:131-161`; `processTours` `:163-185`; `processBookings` `:187-229`; `slug` `:231-233`; `managerIsValid` `:235-238`; `validTours` `:242-244`; `validGuides` `:246-248`; `buildDemoState` `:252-398`; `toAppsScriptEvent` `:402-420`; `applyDemoState` `:422-532`; `readSeed` `:536-539`; `toMillis` `:541-547`; `resetDemoHandler` `:549-598`; `buildProductionDeps` `:600-610`.
 - `functions/src/demo-simulate.js` (125 lines): `readDemoSeed` `functions/src/demo-simulate.js:13-16`; `pickSimulatedBooking` `:18-33`; `madridOffset` `:35-42`; `releaseBooking` `:76-86`.
 - `functions/src/guide-availability.js` (164 lines): `createGuideAvailabilityModule` `functions/src/guide-availability.js:16-162`.
-- `functions/src/guide-invoices.js` (1425 lines): `uploadToGoogleDrive` `functions/src/guide-invoices.js:16-59`; `downloadFromGoogleDrive` `:61-90`; `extractDriveFileId` `:92-109`; `deleteFromGoogleDrive` `:111-197`; `sendGuideInvoicesNoDataEmail` `:199-201`; `sendGuideInvoicesCriticalErrorEmail` `:203-215`; `resolveTargetMonth` `:217-238`; `generateGuideInvoicesForMonth` `:240-459`.
+- `functions/src/guide-invoices.js` (1383 lines): `uploadToGoogleDrive` `functions/src/guide-invoices.js:16-59`; `downloadFromGoogleDrive` `:61-90`; `extractDriveFileId` `:92-109`; `deleteFromGoogleDrive` `:111-155`; `sendGuideInvoicesNoDataEmail` `:157-159`; `sendGuideInvoicesCriticalErrorEmail` `:161-173`; `resolveTargetMonth` `:175-196`; `generateGuideInvoicesForMonth` `:198-417`.
 - `functions/src/guides-auth.js` (597 lines): `createGuidesAuthModule` `functions/src/guides-auth.js:15-592`; `buildGuideInvitationEmailPayload` `:55-85`; `generateGuideInvitationEmail` `:87-99`.
 - `functions/src/proxy-appsscript.js` (870 lines): `normalizeBase64Payload` `functions/src/proxy-appsscript.js:433-438`; `getTicketHash` `:440-445`; `getLegacyTicketHash` `:447-451`; `parseShiftId` `:453-460`; `extractCallableErrorCode` `:462-467`; `getLastSeenMs` `:469-476`; `hasCompletedVendorCost` `:544-563`; `cleanupDuplicateHash` `:718-727`.
 - `functions/src/salary-range.js` (11 lines): `findSalaryRange` `functions/src/salary-range.js:4-9`.
@@ -193,13 +194,13 @@ main flows, and the Cloud Functions ↔ Apps Script contract in full.
 - `scripts/post-build.js` (51 lines).
 - `tailwind-input.css` (3 lines).
 - `tailwind.config.js` (6 lines).
-- `tests/apps-script-contract-characterization.test.js` (257 lines): `loadProxy` `tests/apps-script-contract-characterization.test.js:6-30`; `loadGuideInvoices` `:32-98`.
+- `tests/apps-script-contract-characterization.test.js` (252 lines): `loadProxy` `tests/apps-script-contract-characterization.test.js:6-30`; `loadGuideInvoices` `:32-92`.
 - `tests/bookeo-make.integration.test.js` (94 lines): `loadBookeo` `tests/bookeo-make.integration.test.js:13-31`; `guide` `:34-37`; `shiftChange` `:38-41`.
 - `tests/create-demo-booking.test.js` (83 lines): `loadScript` `tests/create-demo-booking.test.js:5-29`.
 - `tests/demo-inbox.test.js` (45 lines).
 - `tests/demo-simulate.test.js` (21 lines).
 - `tests/e2e/set-password.spec.js` (161 lines): `expectPasswordFormUnavailable` `tests/e2e/set-password.spec.js:8-17`; `openExpiredState` `:19-25`.
-- `tests/firestore-rules.test.js` (399 lines): `seed` `tests/firestore-rules.test.js:64-68`; `cost` `:72-79`.
+- `tests/firestore-rules.test.js` (395 lines): `seed` `tests/firestore-rules.test.js:64-68`; `cost` `:72-79`.
 - `tests/guide-availability-warning.test.js` (76 lines).
 - `tests/guide-availability.integration.test.js` (197 lines): `request` `tests/guide-availability.integration.test.js:12-15`; `guide` `:16-20`; `opportunity` `:21-24`; `states` `:25-28`; `confirmedClosure` `:150-157`.
 - `tests/guide-dashboard.real.test.js` (194 lines): `buildDashboardDom` `tests/guide-dashboard.real.test.js:3-25`; `createGuideDashboardModule` `:27-91`.

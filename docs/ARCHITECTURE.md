@@ -73,8 +73,6 @@ Admin SDK, which bypasses these rules entirely.
   for the afternoon-availability flow; no client access at all.
 - **`vendor_arrival_alerts/{alertId}`** — manager-readable, Cloud
   Functions-only writes.
-- **`system_debug_logs/{logId}`** — manager-readable, Cloud Functions-only
-  writes.
 - **`demo_inbox/{messageId}`** — every message the demo would otherwise
   email out (`to`, `subject`, `text`, `html`, `source`, `sendAt`,
   `createdAt`). Manager-readable only; written only by Cloud Functions

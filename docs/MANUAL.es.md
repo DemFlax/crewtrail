@@ -404,16 +404,16 @@ párrafo anterior.
 | `⚠️ Missing cost records: <tour> (<fecha>)` | Recuerda a un guía que no ha registrado los costes de proveedores de un tour pasado (`functions/src/cron-vendor-checks.js:169`). |
 | `ℹ️ Shift generation <mes> - No active guides` | El generador mensual de turnos no encontró ningún guía activo (`functions/src/shifts.js:222`). |
 | `❌ Critical error generating shifts <mes>` | El generador mensual de turnos falló (`functions/src/shifts.js:358`). |
-| `❌ Error generating reports <mes>` | El generador mensual de facturas falló (`functions/src/guide-invoices.js:206`). |
-| `Report generation summary <mes>: <n> created[ with issues]` | Se envía al manager cuando termina el generador mensual de facturas (`functions/src/guide-invoices.js:422`). |
-| `Service Report <mes> - Review required` | El reporte mensual de un guía está listo para que el guía lo revise (`functions/src/guide-invoices.js:687`). |
-| `Report approved - Upload your VERIFACTU invoice` | El guía aprobó su reporte y ahora debe subir el PDF (`functions/src/guide-invoices.js:773`). |
-| `Report rejected by guide: <guía>` | Se envía al manager cuando un guía rechaza su reporte (`functions/src/guide-invoices.js:865`). |
-| `Invoice pending review: <guía> - <mes>` | Se envía al manager en cuanto un guía sube su PDF (`functions/src/guide-invoices.js:978`). |
-| `Guide invoice <guía> - <mes>` | Se envía a contabilidad cuando el manager aprueba una factura (`functions/src/guide-invoices.js:1119`). |
-| `Invoice <mes> approved ✓` | Se envía al guía cuando su factura se aprueba (`functions/src/guide-invoices.js:1147`). |
-| `⚠️ Invoice <mes> rejected - Action required` | Se envía al guía cuando su factura se rechaza (`functions/src/guide-invoices.js:1267`). |
-| `[Resend] Guide invoice <guía> - <mes>` | El manager reenvía el aviso a contabilidad (`functions/src/guide-invoices.js:1363`). |
+| `❌ Error generating reports <mes>` | El generador mensual de facturas falló (`functions/src/guide-invoices.js:164`). |
+| `Report generation summary <mes>: <n> created[ with issues]` | Se envía al manager cuando termina el generador mensual de facturas (`functions/src/guide-invoices.js:380`). |
+| `Service Report <mes> - Review required` | El reporte mensual de un guía está listo para que el guía lo revise (`functions/src/guide-invoices.js:645`). |
+| `Report approved - Upload your VERIFACTU invoice` | El guía aprobó su reporte y ahora debe subir el PDF (`functions/src/guide-invoices.js:731`). |
+| `Report rejected by guide: <guía>` | Se envía al manager cuando un guía rechaza su reporte (`functions/src/guide-invoices.js:823`). |
+| `Invoice pending review: <guía> - <mes>` | Se envía al manager en cuanto un guía sube su PDF (`functions/src/guide-invoices.js:936`). |
+| `Guide invoice <guía> - <mes>` | Se envía a contabilidad cuando el manager aprueba una factura (`functions/src/guide-invoices.js:1077`). |
+| `Invoice <mes> approved ✓` | Se envía al guía cuando su factura se aprueba (`functions/src/guide-invoices.js:1105`). |
+| `⚠️ Invoice <mes> rejected - Action required` | Se envía al guía cuando su factura se rechaza (`functions/src/guide-invoices.js:1225`). |
+| `[Resend] Guide invoice <guía> - <mes>` | El manager reenvía el aviso a contabilidad (`functions/src/guide-invoices.js:1321`). |
 
 ## Pantallas del guía
 
