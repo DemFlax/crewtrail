@@ -120,6 +120,7 @@ async function deleteFromGoogleDrive(fileId) {
   try {
     const payload = {
       action: 'deleteGuideInvoice',
+      apiKey: appsScriptKey.value(),
       fileId
     };
 

@@ -215,7 +215,7 @@ test('downloadGuideInvoice preserves its POST payload and response handling', as
   await expect(downloadFromGoogleDrive(fileId)).rejects.toThrow('Drive download failed');
 });
 
-test('deleteGuideInvoice preserves its POST payload via fetch without apiKey and response handling', async () => {
+test('deleteGuideInvoice sends its POST payload via fetch with the apiKey and keeps its response handling', async () => {
   const { deleteFromGoogleDrive, fetchCalls, fetchMock, db } = loadGuideInvoices();
   const fileId = 'drive-file-delete-123';
 
@@ -229,9 +229,9 @@ test('deleteGuideInvoice preserves its POST payload via fetch without apiKey and
   const payload = JSON.parse(fetchCalls[0].opts.body);
   expect(payload).toEqual({
     action: 'deleteGuideInvoice',
+    apiKey: 'invented-key',
     fileId
   });
-  expect(payload.apiKey).toBeUndefined();
 
   fetchMock.mockResolvedValueOnce({
     ok: true,

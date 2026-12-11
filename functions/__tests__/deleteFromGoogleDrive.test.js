@@ -7,7 +7,8 @@ const functionsMock = require('../__mocks__/firebase-functions');
 const axiosMock = require('../__mocks__/axios');
 
 const APPS_SCRIPT_URL = 'https://script.example.test/macros/s/deployment-id/exec';
-const secretValues = { APPS_SCRIPT_URL };
+const APPS_SCRIPT_API_KEY = 'apps-script-test-key';
+const secretValues = { APPS_SCRIPT_URL, APPS_SCRIPT_API_KEY };
 
 function loadCommonJsModule(moduleRelativePath, { overrides = {} } = {}) {
   const filename = path.resolve(__dirname, moduleRelativePath);
@@ -91,13 +92,14 @@ describe('deleteFromGoogleDrive', () => {
     functionsMock.logger.warn.mockClear();
     functionsMock.logger.error.mockClear();
     secretValues.APPS_SCRIPT_URL = APPS_SCRIPT_URL;
+    secretValues.APPS_SCRIPT_API_KEY = APPS_SCRIPT_API_KEY;
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it('asks Apps Script to delete the file without touching Firestore or logging the URL', async () => {
+  it('asks Apps Script to delete the file with the API key, without touching Firestore or logging secrets', async () => {
     const fetchMock = mockFetchResponse({ body: JSON.stringify({ success: true }) });
 
     const result = await deleteFromGoogleDrive('file-123');
@@ -106,10 +108,15 @@ describe('deleteFromGoogleDrive', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, options] = fetchMock.mock.calls[0];
     expect(url).toBe(APPS_SCRIPT_URL);
-    expect(JSON.parse(options.body)).toEqual({ action: 'deleteGuideInvoice', fileId: 'file-123' });
+    expect(JSON.parse(options.body)).toEqual({
+      action: 'deleteGuideInvoice',
+      apiKey: APPS_SCRIPT_API_KEY,
+      fileId: 'file-123'
+    });
     expect(adminMock.getFirestore.mock.calls).toHaveLength(0);
     expect(allLoggedText()).toContain('file-123');
     expect(allLoggedText()).not.toContain(APPS_SCRIPT_URL);
+    expect(allLoggedText()).not.toContain(APPS_SCRIPT_API_KEY);
   });
 
   it('throws the Apps Script error without touching Firestore or logging the URL', async () => {
@@ -120,6 +127,16 @@ describe('deleteFromGoogleDrive', () => {
     expect(adminMock.getFirestore.mock.calls).toHaveLength(0);
     expect(functionsMock.logger.error.mock.calls).toHaveLength(1);
     expect(allLoggedText()).not.toContain(APPS_SCRIPT_URL);
+  });
+
+  it('throws when Apps Script rejects the API key, without logging it', async () => {
+    mockFetchResponse({
+      body: JSON.stringify({ success: false, error: 'Invalid API key', code: 'UNAUTHORIZED' })
+    });
+
+    await expect(deleteFromGoogleDrive('file-123')).rejects.toThrow('Invalid API key');
+
+    expect(allLoggedText()).not.toContain(APPS_SCRIPT_API_KEY);
   });
 
   it('fails before calling Apps Script when APPS_SCRIPT_URL is empty', async () => {
