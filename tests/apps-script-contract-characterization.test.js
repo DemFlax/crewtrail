@@ -56,16 +56,10 @@ function loadGuideInvoices() {
   globalThis.fetch = mockFetch;
   if (typeof window !== 'undefined') window.fetch = mockFetch;
 
-  const systemDebugLogs = new Map();
   const db = {
-    collection: jest.fn(name => ({
-      doc: jest.fn(id => ({
-        id,
-        path: `${name}/${id}`,
-        set: jest.fn(async data => { systemDebugLogs.set(id, { ...systemDebugLogs.get(id), ...data }); }),
-        update: jest.fn(async data => { systemDebugLogs.set(id, { ...systemDebugLogs.get(id), ...data }); })
-      }))
-    }))
+    collection: jest.fn(name => {
+      throw new Error(`Unexpected Firestore access: ${name}`);
+    })
   };
   const loaded = new Module(filename, module);
   const original = Module.createRequire(filename);
@@ -93,7 +87,7 @@ function loadGuideInvoices() {
     axios,
     fetchMock: mockFetch,
     fetchCalls,
-    systemDebugLogs
+    db
   };
 }
 
@@ -222,7 +216,7 @@ test('downloadGuideInvoice preserves its POST payload and response handling', as
 });
 
 test('deleteGuideInvoice preserves its POST payload via fetch without apiKey and response handling', async () => {
-  const { deleteFromGoogleDrive, fetchCalls, fetchMock } = loadGuideInvoices();
+  const { deleteFromGoogleDrive, fetchCalls, fetchMock, db } = loadGuideInvoices();
   const fileId = 'drive-file-delete-123';
 
   const result = await deleteFromGoogleDrive(fileId);
@@ -254,4 +248,5 @@ test('deleteGuideInvoice preserves its POST payload via fetch without apiKey and
     text: async () => JSON.stringify({ message: 'Internal Server Error' })
   });
   await expect(deleteFromGoogleDrive(fileId)).rejects.toThrow('Internal Server Error');
+  expect(db.collection).not.toHaveBeenCalled();
 });
