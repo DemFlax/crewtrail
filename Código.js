@@ -762,6 +762,21 @@ function handleUploadGuideInvoice(params) {
 function handleDeleteGuideInvoice(params) {
   try {
     Logger.log('=== deleteGuideInvoice Request ===');
+
+    const apiKey = String(params.apiKey || '').trim();
+    const storedKey = String(
+      PropertiesService.getScriptProperties().getProperty('API_KEY') || ''
+    ).trim();
+
+    if (!apiKey || apiKey !== storedKey) {
+      Logger.log('ERROR: Invalid API Key');
+      return buildResponse({
+        success: false,
+        error: 'Invalid API key',
+        code: 'UNAUTHORIZED'
+      });
+    }
+
     Logger.log('fileId: ' + params.fileId);
 
     if (!params.fileId) {

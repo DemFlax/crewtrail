@@ -315,11 +315,6 @@ describe('system collections', () => {
     const ref = doc(managerCtx().firestore(), 'vendor_arrival_alerts/test');
     await assertFails(setDoc(ref, { spoofed: true }));
   });
-
-  it('blocks client write to system_debug_logs', async () => {
-    const ref = doc(managerCtx().firestore(), 'system_debug_logs/test');
-    await assertFails(setDoc(ref, { spoofed: true }));
-  });
 });
 
 // ========== EXISTING BEHAVIOR (regression safety) ==========

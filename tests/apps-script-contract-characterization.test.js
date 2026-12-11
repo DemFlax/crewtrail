@@ -56,16 +56,10 @@ function loadGuideInvoices() {
   globalThis.fetch = mockFetch;
   if (typeof window !== 'undefined') window.fetch = mockFetch;
 
-  const systemDebugLogs = new Map();
   const db = {
-    collection: jest.fn(name => ({
-      doc: jest.fn(id => ({
-        id,
-        path: `${name}/${id}`,
-        set: jest.fn(async data => { systemDebugLogs.set(id, { ...systemDebugLogs.get(id), ...data }); }),
-        update: jest.fn(async data => { systemDebugLogs.set(id, { ...systemDebugLogs.get(id), ...data }); })
-      }))
-    }))
+    collection: jest.fn(name => {
+      throw new Error(`Unexpected Firestore access: ${name}`);
+    })
   };
   const loaded = new Module(filename, module);
   const original = Module.createRequire(filename);
@@ -93,7 +87,7 @@ function loadGuideInvoices() {
     axios,
     fetchMock: mockFetch,
     fetchCalls,
-    systemDebugLogs
+    db
   };
 }
 
@@ -221,8 +215,8 @@ test('downloadGuideInvoice preserves its POST payload and response handling', as
   await expect(downloadFromGoogleDrive(fileId)).rejects.toThrow('Drive download failed');
 });
 
-test('deleteGuideInvoice preserves its POST payload via fetch without apiKey and response handling', async () => {
-  const { deleteFromGoogleDrive, fetchCalls, fetchMock } = loadGuideInvoices();
+test('deleteGuideInvoice sends its POST payload via fetch with the apiKey and keeps its response handling', async () => {
+  const { deleteFromGoogleDrive, fetchCalls, fetchMock, db } = loadGuideInvoices();
   const fileId = 'drive-file-delete-123';
 
   const result = await deleteFromGoogleDrive(fileId);
@@ -235,9 +229,9 @@ test('deleteGuideInvoice preserves its POST payload via fetch without apiKey and
   const payload = JSON.parse(fetchCalls[0].opts.body);
   expect(payload).toEqual({
     action: 'deleteGuideInvoice',
+    apiKey: 'invented-key',
     fileId
   });
-  expect(payload.apiKey).toBeUndefined();
 
   fetchMock.mockResolvedValueOnce({
     ok: true,
@@ -254,4 +248,5 @@ test('deleteGuideInvoice preserves its POST payload via fetch without apiKey and
     text: async () => JSON.stringify({ message: 'Internal Server Error' })
   });
   await expect(deleteFromGoogleDrive(fileId)).rejects.toThrow('Internal Server Error');
+  expect(db.collection).not.toHaveBeenCalled();
 });

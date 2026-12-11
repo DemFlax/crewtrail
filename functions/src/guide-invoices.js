@@ -110,36 +110,19 @@ function extractDriveFileId(urlOrId) {
 
 async function deleteFromGoogleDrive(fileId) {
   const APPS_SCRIPT_URL = appsScriptUrl.value();
-  const db = getFirestore();
-  const debugLogId = `del_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
-  const logRef = db.collection('system_debug_logs').doc(debugLogId);
 
-  await logRef.set({
-    function: 'deleteFromGoogleDrive',
-    fileId,
-    startedAt: FieldValue.serverTimestamp(),
-    hasUrl: !!APPS_SCRIPT_URL,
-    urlLength: APPS_SCRIPT_URL ? APPS_SCRIPT_URL.length : 0
-  });
-
-  logger.info('>>> START deleteFromGoogleDrive', { debugLogId, fileId });
+  logger.info('>>> START deleteFromGoogleDrive', { fileId });
 
   if (!APPS_SCRIPT_URL) {
-    await logRef.update({ error: 'APPS_SCRIPT_URL not configured (empty value)' });
     throw new Error('APPS_SCRIPT_URL not configured (empty value)');
   }
 
   try {
     const payload = {
       action: 'deleteGuideInvoice',
+      apiKey: appsScriptKey.value(),
       fileId
     };
-
-    await logRef.update({
-      step: 'preparing_request',
-      payload,
-      targetUrl: APPS_SCRIPT_URL.trim()
-    });
 
     const response = await fetch(APPS_SCRIPT_URL.trim(), {
       method: 'POST',
@@ -147,18 +130,7 @@ async function deleteFromGoogleDrive(fileId) {
       body: JSON.stringify(payload)
     });
 
-    const successLog = {
-      step: 'response_received',
-      status: response.status,
-      headers: JSON.stringify([...response.headers.entries()])
-    };
-    await logRef.update(successLog);
-
     const result = await response.text();
-    await logRef.update({
-      step: 'response_parsed',
-      body: result
-    });
 
     let parsed;
     try {
@@ -171,25 +143,12 @@ async function deleteFromGoogleDrive(fileId) {
       throw new Error(parsed.message || parsed.error || `HTTP ${response.status}`);
     }
 
-    await logRef.update({
-      completedAt: FieldValue.serverTimestamp(),
-      success: true
-    });
-
-    logger.info('<<< END deleteFromGoogleDrive SUCCESS', { debugLogId, fileId });
+    logger.info('<<< END deleteFromGoogleDrive SUCCESS', { fileId });
     return parsed;
   } catch (error) {
     logger.error('<<< END deleteFromGoogleDrive ERROR', {
-      debugLogId,
       fileId,
       error: error.message
-    });
-
-    await logRef.update({
-      completedAt: FieldValue.serverTimestamp(),
-      success: false,
-      error: error.message,
-      stack: error.stack || null
     });
 
     throw error;
