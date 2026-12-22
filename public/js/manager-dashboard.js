@@ -1,6 +1,6 @@
 import { auth, db } from './firebase-config.js';
 import { initManagerI18n, syncLang, t } from './manager-i18n.js';
-import { validateTour, addGuideToCalendarEvent, removeGuideFromCalendarEvent } from './calendar-api.js';
+import { validateTour, addGuideToCalendarEvent, confirmGuideInvitation, isInvitationPending, removeGuideFromCalendarEvent } from './calendar-api.js';
 import { openTourGuideGroup } from './tour-guide-group-manager.js';
 import {
   collection,
@@ -26,6 +26,8 @@ const i18n = {
     'dashboard.afternoon': 'TARDE',
     'dashboard.assigned': '✅ ASIG',
     'dashboard.release': '↩ Liberar',
+    'dashboard.notInvited': '⏳ SIN INVITAR',
+    'dashboard.sendInvitation': '✉ Enviar invitación',
     'dashboard.unavailableShort': '🚫 NO DISP',
     'dashboard.free': '🟢 LIBRE',
     'dashboard.assignedFull': 'ASIGNADO',
@@ -50,7 +52,7 @@ const i18n = {
     'toast.noTour': 'ERROR: NO EXISTE TOUR EN ESE HORARIO',
     'toast.shiftAssignedTo': 'ERROR: Turno ya asignado a',
     'toast.shiftAssigned': 'Turno asignado e invitación enviada',
-    'toast.shiftAssignedCalendarError': 'Turno asignado (error invitación Calendar)',
+    'toast.shiftAssignedCalendarError': 'Turno guardado, pero la invitación NO se envió. Ábrelo y pulsa «Enviar invitación».',
     'toast.validatingTour': 'Validando tour en calendario...',
     'toast.addingGuideToCalendar': 'Añadiendo guía al evento Calendar...',
     'toast.errorPrefix': 'Error:'
@@ -62,6 +64,8 @@ const i18n = {
     'dashboard.afternoon': 'AFTERNOON',
     'dashboard.assigned': '✅ ASGD',
     'dashboard.release': '↩ Release',
+    'dashboard.notInvited': '⏳ NOT INVITED',
+    'dashboard.sendInvitation': '✉ Send invitation',
     'dashboard.unavailableShort': '🚫 N/A',
     'dashboard.free': '🟢 FREE',
     'dashboard.assignedFull': 'ASSIGNED',
@@ -86,7 +90,7 @@ const i18n = {
     'toast.noTour': 'ERROR: No tour exists at that time',
     'toast.shiftAssignedTo': 'ERROR: Shift already assigned to',
     'toast.shiftAssigned': 'Shift assigned and invite sent',
-    'toast.shiftAssignedCalendarError': 'Shift assigned (Calendar invite error)',
+    'toast.shiftAssignedCalendarError': 'Shift saved, but the invitation was NOT sent. Open it and choose "Send invitation".',
     'toast.validatingTour': 'Validating tour in Calendar...',
     'toast.addingGuideToCalendar': 'Adding guide to the Calendar event...',
     'toast.errorPrefix': 'Error:'
@@ -106,6 +110,8 @@ let guidesUnsubscribe = null;
 let shiftsUnsubscribes = [];
 let allGuides = [];
 let openDate = null;
+const MOBILE_ASSIGNED_COLORS = 'bg-sky-500 dark:bg-sky-600 text-white border-sky-400 dark:border-sky-500';
+const DESKTOP_ASSIGNED_COLORS = 'bg-sky-600 dark:bg-sky-700 text-white';
 
 function isMobile() {
   return window.innerWidth < 768;
@@ -381,13 +387,26 @@ function toggleDate(fecha) {
   loadCalendar();
 }
 
+// A shift is only shown as assigned once Calendar has confirmed the guide's invitation.
+function assignedView(shifts, assignedText, colors) {
+  const pending = shifts.find(isInvitationPending);
+  if (!pending) return { text: assignedText, colors, inviteOption: '' };
+  return {
+    text: t('dashboard.notInvited'),
+    colors: 'bg-amber-600 dark:bg-amber-700 text-white border-amber-500 dark:border-amber-600',
+    inviteOption: `<option value="INVITAR_${pending.docPath}">${t('dashboard.sendInvitation')}</option>`
+  };
+}
+
 function createMobileShiftBadge(shift, guideId) {
   if (!shift) return '<div class="text-center text-gray-400 dark:text-gray-600 text-xs">-</div>';
 
   if (shift.estado === 'ASIGNADO') {
+    const view = assignedView([shift], t('dashboard.assigned'), MOBILE_ASSIGNED_COLORS);
     return `
-      <select onchange="handleShiftActionGlobal(event, '${shift.docPath}', '${guideId}')" class="w-full text-xs font-bold rounded-lg px-2 py-1.5 bg-sky-500 dark:bg-sky-600 text-white border-2 border-sky-400 dark:border-sky-500">
-        <option>${t('dashboard.assigned')}</option>
+      <select onchange="handleShiftActionGlobal(event, '${shift.docPath}', '${guideId}')" class="w-full text-xs font-bold rounded-lg px-2 py-1.5 border-2 ${view.colors}">
+        <option value="">${view.text}</option>
+        ${view.inviteOption}
         <option value="LIBERAR">${t('dashboard.release')}</option>
       </select>
     `;
@@ -411,9 +430,11 @@ function createMobileAfternoonBadge(afternoonShifts, guideId) {
 
   if (assignedShifts.length > 0) {
     const slotNames = assignedShifts.map(s => s.slot).join('+');
+    const view = assignedView(assignedShifts, t('dashboard.assigned'), MOBILE_ASSIGNED_COLORS);
     return `
-      <select onchange="handleShiftActionGlobal(event, '${assignedShifts[0].docPath}', '${guideId}')" class="w-full text-xs font-bold rounded-lg px-2 py-1.5 bg-sky-500 dark:bg-sky-600 text-white border-2 border-sky-400 dark:border-sky-500">
-        <option>${t('dashboard.assigned')} ${slotNames}</option>
+      <select onchange="handleShiftActionGlobal(event, '${assignedShifts[0].docPath}', '${guideId}')" class="w-full text-xs font-bold rounded-lg px-2 py-1.5 border-2 ${view.colors}">
+        <option value="">${view.text} ${slotNames}</option>
+        ${view.inviteOption}
         <option value="LIBERAR">${t('dashboard.release')}</option>
       </select>
     `;
@@ -499,9 +520,10 @@ function renderDesktopCalendar(shiftsByDate, guides) {
       const morningCell = document.createElement('td');
       morningCell.className = 'border px-2 py-1';
       if (morningShift?.estado === 'ASIGNADO') {
+        const view = assignedView([morningShift], t('dashboard.assignedFull'), DESKTOP_ASSIGNED_COLORS);
         const select = document.createElement('select');
-        select.className = 'w-full text-xs border rounded px-1 py-1 bg-sky-600 dark:bg-sky-700 text-white font-semibold';
-        select.innerHTML = `<option value="">${t('dashboard.assignedFull')}</option><option value="LIBERAR">${t('dashboard.releaseFull')}</option>`;
+        select.className = `w-full text-xs border rounded px-1 py-1 font-semibold ${view.colors}`;
+        select.innerHTML = `<option value="">${view.text}</option>${view.inviteOption}<option value="LIBERAR">${t('dashboard.releaseFull')}</option>`;
         select.addEventListener('change', (e) => handleShiftAction(e, morningShift.docPath, guide.id));
         morningCell.appendChild(select);
       } else if (morningShift?.estado === 'NO_DISPONIBLE') {
@@ -523,10 +545,11 @@ function renderDesktopCalendar(shiftsByDate, guides) {
       const blockedByGuide = afternoonShifts.filter(s => s.estado === 'NO_DISPONIBLE');
       const freeShifts = afternoonShifts.filter(s => s.estado === 'LIBRE');
       if (assignedToGuide.length > 0) {
+        const view = assignedView(assignedToGuide, t('dashboard.assigned').replace(/^✅\s*/, ''), DESKTOP_ASSIGNED_COLORS);
         const select = document.createElement('select');
-        select.className = 'w-full text-xs border rounded px-1 py-1 bg-sky-600 dark:bg-sky-700 text-white font-semibold';
+        select.className = `w-full text-xs border rounded px-1 py-1 font-semibold ${view.colors}`;
         const slotNames = assignedToGuide.map(s => s.slot).join('+');
-        select.innerHTML = `<option value="">${t('dashboard.assigned').replace(/^✅\s*/, '')} ${slotNames}</option><option value="LIBERAR">${t('dashboard.releaseFull')}</option>`;
+        select.innerHTML = `<option value="">${view.text} ${slotNames}</option>${view.inviteOption}<option value="LIBERAR">${t('dashboard.releaseFull')}</option>`;
         select.addEventListener('change', (e) => handleShiftAction(e, assignedToGuide[0].docPath, guide.id));
         tardeCell.appendChild(select);
       } else if (blockedByGuide.length === 3) {
@@ -555,6 +578,19 @@ function renderDesktopCalendar(shiftsByDate, guides) {
   });
   table.appendChild(tbody);
   calendarGrid.appendChild(table);
+}
+
+async function sendInvitation(shiftRef, guideId, eventId) {
+  try {
+    const guideDoc = await getDoc(doc(db, 'guides', guideId));
+    showToast(t('toast.addingGuideToCalendar'), 'info');
+    const result = await addGuideToCalendarEvent(eventId, guideDoc.data().email);
+    await confirmGuideInvitation(shiftRef, eventId, result);
+    showToast(t('toast.shiftAssigned'), 'success');
+  } catch (calendarError) {
+    console.error('Error calendar invitation:', calendarError);
+    showToast(t('toast.shiftAssignedCalendarError'), 'warning');
+  }
 }
 
 async function handleShiftAction(event, docPath, guideId, actionValue = null) {
@@ -589,9 +625,14 @@ async function handleShiftAction(event, docPath, guideId, actionValue = null) {
         groupTour: deleteField(),
         groupPax: deleteField(),
         groupTotalPax: deleteField(),
+        calendarPendingEventId: deleteField(),
         updatedAt: serverTimestamp()
       });
       showToast(t('toast.shiftReleased'), 'success');
+    } else if (action.startsWith('INVITAR_')) {
+      const shiftRef = doc(db, action.replace('INVITAR_', ''));
+      const shiftData = (await getDoc(shiftRef)).data();
+      if (isInvitationPending(shiftData)) await sendInvitation(shiftRef, guideId, shiftData.eventId);
     } else if (action.startsWith('ASIGNAR')) {
       const targetDocPath = action === 'ASIGNAR' ? docPath : action.replace('ASIGNAR_', '');
       const shiftRef = doc(db, targetDocPath);
@@ -634,19 +675,11 @@ async function handleShiftAction(event, docPath, guideId, actionValue = null) {
         estado: 'ASIGNADO',
         eventId: tourExists.eventId,
         tourName: tourExists.summary,
+        calendarPendingEventId: tourExists.eventId,
         updatedAt: serverTimestamp()
       });
 
-      try {
-        const guideDoc = await getDoc(doc(db, 'guides', guideId));
-        const guideEmail = guideDoc.data().email;
-        showToast(t('toast.addingGuideToCalendar'), 'info');
-        await addGuideToCalendarEvent(tourExists.eventId, guideEmail);
-        showToast(t('toast.shiftAssigned'), 'success');
-      } catch (calendarError) {
-        console.error('Error calendar invitation:', calendarError);
-        showToast(t('toast.shiftAssignedCalendarError'), 'warning');
-      }
+      await sendInvitation(shiftRef, guideId, tourExists.eventId);
     }
     event.target.value = '';
     event.target.disabled = false;

@@ -7,6 +7,7 @@
 // =========================================
 
 import { getFunctions, httpsCallable } from 'firebase/functions';
+import { runTransaction, deleteField } from 'firebase/firestore';
 
 const functions = getFunctions(undefined, 'us-central1');
 
@@ -42,6 +43,33 @@ export async function addGuideToCalendarEvent(eventId, guideEmail) {
     console.error('Error adding guide to calendar:', error);
     throw error;
   }
+}
+
+/**
+ * Whether a shift was saved as assigned but Calendar has not confirmed the guide's invitation.
+ * Group tours keep their own pending list on the server.
+ */
+export function isInvitationPending(shift) {
+  return shift?.estado === 'ASIGNADO' && !shift.groupTour && !!shift.eventId &&
+    shift.calendarPendingEventId === shift.eventId;
+}
+
+/**
+ * Clear the calendarPendingEventId mark of an assigned shift once Calendar confirms.
+ * The mark is written together with the assignment, so it survives if the page is closed
+ * or the network drops before Calendar confirms the invitation.
+ * @param {DocumentReference} shiftRef - Assigned shift
+ * @param {string} eventId - Event the guide was invited to
+ * @param {Object} result - Answer of addGuideToCalendarEvent
+ */
+export async function confirmGuideInvitation(shiftRef, eventId, result) {
+  if (!result?.success) throw new Error('Calendar did not confirm the invitation');
+  await runTransaction(shiftRef.firestore, async (transaction) => {
+    const shift = await transaction.get(shiftRef);
+    if (shift.data()?.calendarPendingEventId === eventId) {
+      transaction.update(shiftRef, { calendarPendingEventId: deleteField() });
+    }
+  });
 }
 
 /**

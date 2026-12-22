@@ -131,9 +131,12 @@ La pantalla principal del manager: un calendario mensual de turnos
 filtro de guía y un filtro de estado (`initFilters`). Cada día muestra una
 insignia por franja; al pulsar un turno se abren las acciones de asignar o
 desasignar (`handleShiftAction`,
-`public/js/manager-dashboard.js:560-662`), que muestran un aviso emergente
+`public/js/manager-dashboard.js:596-695`), que muestran un aviso emergente
 al terminar, con éxito o con fallo (`showToast`,
-`public/js/manager-dashboard.js:664-674`). En pantallas estrechas, el
+`public/js/manager-dashboard.js:697-707`). Hasta que Calendar
+confirma la invitación del guía, también si la página se cerró a medias o la
+invitación falló, el turno sale en ámbar («⏳ SIN INVITAR») y ofrece
+«✉ Enviar invitación». En pantallas estrechas, el
 calendario se convierte en un acordeón por fecha
 (`renderMobileAccordion`).
 
@@ -194,11 +197,11 @@ assigned!" / "No tours pending assignment" con un enlace
 **Back to Dashboard** (`public/manager-unassigned-tours.html:260-267`). Asignar un
 guía desde esta pantalla ejecuta la misma transacción y la misma llamada al
 Apps Script que el flujo de asignación del calendario (`assignGuide`,
-`public/js/manager-unassigned-tours.js:529-693`), y muestra "¡Tour asignado
+`public/js/manager-unassigned-tours.js:529-695`), y muestra "¡Tour asignado
 correctamente!" o, si la invitación de Google Calendar del guía falló
 mientras la asignación en sí se guardó, "Tour asignado en el sistema, pero
-NO se pudo añadir al Google Calendar del guía. Verifica manualmente en
-Calendar." (`public/js/manager-unassigned-tours.js:37-38,627-635`). Cada
+NO se pudo añadir al Google Calendar del guía. En el calendario
+del panel principal, abre su turno y pulsa «Enviar invitación»." (`public/js/manager-unassigned-tours.js:37-38,628-637`). Cada
 tour pendiente tiene también un botón **Gestionar varios guías**
 (`public/js/manager-unassigned-tours.js:514`,
 `public/js/tour-guide-group-manager.js`) — ver "Subgrupos de guías" más

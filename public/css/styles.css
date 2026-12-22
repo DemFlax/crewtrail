@@ -160,6 +160,10 @@ html:not(.dark) select[class*="bg-red"] {
   background-color: #ef4444 !important; /* red-500 */
   color: white !important;
 }
+html:not(.dark) select[class*="bg-amber"] {
+  background-color: #d97706 !important; /* amber-600 */
+  color: white !important;
+}
 html:not(.dark) select[class*="bg-green"] {
   background-color: #22c55e !important; /* green-500 */
   color: white !important;
@@ -186,6 +190,10 @@ html:not(.dark) select[class*="bg-green"] {
 }
 .dark select[class*="bg-red"] {
   background-color: #dc2626 !important; /* red-600 */
+  color: white !important;
+}
+.dark select[class*="bg-amber"] {
+  background-color: #b45309 !important; /* amber-700 */
   color: white !important;
 }
 .dark select[class*="bg-green"] {
