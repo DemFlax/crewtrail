@@ -15,7 +15,7 @@ Admin SDK, which bypasses these rules entirely.
   by the manager.
   - **`guides/{guideId}/shifts/{fecha_slot}`** — one shift slot for that
     guide (`fecha`, `slot`, `estado`: `LIBRE` / `NO_DISPONIBLE` / `ASIGNADO`,
-    plus `eventId`, `tourName`, `numPax`, `groupTour` once assigned). Read by
+    plus `eventId`, `calendarPendingEventId`, `tourName`, `numPax`, `groupTour` once assigned). Read by
     the manager or that guide. The manager and Cloud Functions can write any
     field; the guide can only flip a `MAÑANA` slot between `LIBRE` and
     `NO_DISPONIBLE` (never touching an `ASIGNADO` slot, and never injecting
@@ -99,11 +99,14 @@ written by `proxy-appsscript.js`).
    guide already holds `ASIGNADO` on that date/slot, then runs a Firestore
    transaction that re-checks the target shift and the other slots in the
    same block before setting `guides/{guideId}/shifts/{fecha_slot}.estado`
-   to `ASIGNADO` with the `eventId` and `tourName`.
+   to `ASIGNADO` with the `eventId` and `tourName`, plus
+   `calendarPendingEventId` (same value as `eventId`).
 2. On success, the client calls the `proxyAddGuideToEvent` Cloud Function
    (`functions/src/proxy-appsscript.js`), which asks the Apps Script to add
    the guide as an attendee of the calendar event (`addGuideToEvent` in
-   `Código.js`).
+   `Código.js`). Only a confirmed answer removes `calendarPendingEventId`
+   (`confirmGuideInvitation` in `public/js/calendar-api.js`); while it matches
+   `eventId` the calendar shows the shift as not invited and can resend.
 
 ### Simulated booking
 

@@ -1,6 +1,6 @@
 import { auth, db } from './firebase-config.js';
 import { initManagerI18n, t } from './manager-i18n.js';
-import { addGuideToCalendarEvent } from './calendar-api.js';
+import { addGuideToCalendarEvent, confirmGuideInvitation } from './calendar-api.js';
 import { createTourGuideGroupButton } from './tour-guide-group-manager.js';
 import { initMenu } from './manager-menu.js';
 import {
@@ -35,7 +35,7 @@ const i18n = {
         'pending.alreadyAssigned': 'ya tiene un tour asignado en ese horario',
         'pending.conflictAssigned': 'Este turno ya está asignado a',
         'pending.assignSuccess': '¡Tour asignado correctamente!',
-        'pending.assignCalendarWarning': 'Tour asignado en el sistema, pero NO se pudo añadir al Google Calendar del guía. Verifica manualmente en Calendar.',
+        'pending.assignCalendarWarning': 'Tour asignado en el sistema, pero NO se pudo añadir al Google Calendar del guía. En el calendario del panel principal, abre su turno y pulsa «Enviar invitación».',
         'pending.guideLabel': 'Guía',
         'pending.tourLabel': 'Tour',
         'toast.success': 'Éxito',
@@ -63,7 +63,7 @@ const i18n = {
         'pending.alreadyAssigned': 'already has a tour assigned in that slot',
         'pending.conflictAssigned': 'This shift is already assigned to',
         'pending.assignSuccess': 'Tour assigned successfully!',
-        'pending.assignCalendarWarning': 'Tour assigned in the system, but it could NOT be added to the guide Google Calendar. Verify it manually in Calendar.',
+        'pending.assignCalendarWarning': 'Tour assigned in the system, but it could NOT be added to the guide Google Calendar. In the main panel calendar, open the shift and choose "Send invitation".',
         'pending.guideLabel': 'Guide',
         'pending.tourLabel': 'Tour',
         'toast.success': 'Success',
@@ -613,6 +613,7 @@ window.assignGuide = async function (eventId, fecha, slot, guideId, selectElemen
                 estado: 'ASIGNADO',
                 eventId: eventId,
                 tourName: tour?.tourName || null,
+                calendarPendingEventId: eventId,
                 updatedAt: serverTimestamp()
             });
         });
@@ -626,7 +627,8 @@ window.assignGuide = async function (eventId, fecha, slot, guideId, selectElemen
         let feedbackType = 'success';
         let feedbackMessage = t('pending.assignSuccess');
         try {
-            await addGuideToCalendarEvent(eventId, guide.email);
+            const result = await addGuideToCalendarEvent(eventId, guide.email);
+            await confirmGuideInvitation(doc(db, 'guides', guideId, 'shifts', `${fecha}_${slot}`), eventId, result);
         } catch (calendarError) {
             console.error('Error adding to calendar:', calendarError);
             const tourLabel = tour?.tourName || `${fecha} ${slot}`;

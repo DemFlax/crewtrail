@@ -124,14 +124,15 @@ The manager's main screen: a month calendar of shifts
 (`public/js/manager-dashboard.js`, `loadCalendar`/`renderCalendar`), with a
 guide filter and a status filter (`initFilters`). Each day shows a badge per
 shift slot; clicking a shift opens the assign/unassign actions for it
-(`handleShiftAction`, `public/js/manager-dashboard.js:560-662`), showing
+(`handleShiftAction`, `public/js/manager-dashboard.js:596-695`), showing
 "Shift released successfully" when unassigning, or while assigning
 "Validating tour in Calendar..." then "Adding guide to the Calendar
-event..." followed by "Shift assigned and invite sent", or "Shift assigned
-(Calendar invite error)" if the Calendar invite failed; a shift already
+event..." followed by "Shift assigned and invite sent". Until Calendar confirms
+the invite, also if the page was closed halfway or the invite failed, the shift
+is amber ("⏳ NOT INVITED") and offers "✉ Send invitation"; a shift already
 taken shows "ERROR: Shift already assigned to `<guide>`", one with no
 matching tour shows "ERROR: No tour exists at that time", and any other
-failure is prefixed "Error: " (`public/js/manager-dashboard.js:48-56,84-92,564-661`).
+failure is prefixed "Error: " (`public/js/manager-dashboard.js:50-58,88-96,600-694`).
 On narrow screens the calendar becomes an accordion by date
 (`renderMobileAccordion`).
 
@@ -188,11 +189,12 @@ assigned!" / "No tours pending assignment" with a **Back to Dashboard**
 link (`public/manager-unassigned-tours.html:260-267`). Assigning a guide
 from this screen runs the same transaction and Apps Script call as the
 calendar's assignment flow (`assignGuide`,
-`public/js/manager-unassigned-tours.js:529-693`), and shows "Tour assigned
+`public/js/manager-unassigned-tours.js:529-695`), and shows "Tour assigned
 successfully!" or, if the guide's Google Calendar invite failed while the
 assignment itself was saved, "Tour assigned in the system, but it could NOT
-be added to the guide Google Calendar. Verify it manually in Calendar."
-(`public/js/manager-unassigned-tours.js:37-38,627-635`). Each pending tour
+be added to the guide Google Calendar. In the main
+panel calendar, open the shift and choose "Send invitation"."
+(`public/js/manager-unassigned-tours.js:37-38,628-637`). Each pending tour
 also has a **Manage multiple guides** button
 (`public/js/manager-unassigned-tours.js:514`,
 `public/js/tour-guide-group-manager.js`) — see "Guide subgroups" below.
