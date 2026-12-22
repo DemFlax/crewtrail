@@ -146,7 +146,7 @@ main flows, and the Cloud Functions ↔ Apps Script contract in full.
 - `package.json` (64 lines).
 - `playwright.config.js` (17 lines).
 - `public/completar-registro.html` (60 lines).
-- `public/css/styles.css` (802 lines).
+- `public/css/styles.css` (810 lines).
 - `public/css/tailwind-prod.css` (1 line).
 - `public/css/tokens.css` (12 lines).
 - `public/firebase-config.local.example.json` (6 lines).
@@ -205,9 +205,11 @@ main flows, and the Cloud Functions ↔ Apps Script contract in full.
 - `tests/guide-availability-warning.test.js` (76 lines).
 - `tests/guide-availability.integration.test.js` (197 lines): `request` `tests/guide-availability.integration.test.js:12-15`; `guide` `:16-20`; `opportunity` `:21-24`; `states` `:25-28`; `confirmedClosure` `:150-157`.
 - `tests/guide-dashboard.real.test.js` (194 lines): `buildDashboardDom` `tests/guide-dashboard.real.test.js:3-25`; `createGuideDashboardModule` `:27-91`.
+- `tests/helpers/fake-firestore.js` (61 lines): `createFakeFirestore`, in-memory Firestore for the manager screens.
 - `tests/helpers/load-real-module.js` (97 lines): `compileModuleSource` `tests/helpers/load-real-module.js:6-16`; `loadModuleFromSource` `:18-86`; `loadRealModule` `:88-92`.
 - `tests/login.real.test.js` (159 lines): `buildLoginDom` `tests/login.real.test.js:8-17`; `createLoginModule` `:19-55`; `href` `:26-28`; `href` `:29-32`; `submitLoginForm` `:57-66`.
 - `tests/manager-assignment-characterization.test.js` (108 lines): `setup` `tests/manager-assignment-characterization.test.js:6-38`.
+- `tests/manager-guide-invitation.real.test.js` (182 lines): shifts stay marked as not invited until Calendar confirms.
 - `tests/manager-unassigned-tours.real.test.js` (124 lines): `buildManagerDom` `tests/manager-unassigned-tours.real.test.js:3-5`; `createManagerUnassignedModule` `:7-55`.
 - `tests/retry-utils.test.js` (185 lines).
 - `tests/tour-details.real.test.js` (471 lines): `dataUrlFor` `tests/tour-details.real.test.js:7-9`; `buildTourDetailsDom` `:11-26`; `createCallableMocks` `:28-57`; `createTourDetailsModule` `:59-130`; `createBaseState` `:132-153`; `setFormValues` `:155-158`; `setVendorCards` `:160-162`; `submitVendorCosts` `:164-173`.

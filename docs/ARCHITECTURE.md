@@ -15,7 +15,7 @@ Admin SDK, which bypasses these rules entirely.
   by the manager.
   - **`guides/{guideId}/shifts/{fecha_slot}`** — one shift slot for that
     guide (`fecha`, `slot`, `estado`: `LIBRE` / `NO_DISPONIBLE` / `ASIGNADO`,
-    plus `eventId`, `tourName`, `numPax`, `groupTour` once assigned). Read by
+    plus `eventId`, `calendarPendingEventId`, `tourName`, `numPax`, `groupTour` once assigned). Read by
     the manager or that guide. The manager and Cloud Functions can write any
     field; the guide can only flip a `MAÑANA` slot between `LIBRE` and
     `NO_DISPONIBLE` (never touching an `ASIGNADO` slot, and never injecting
