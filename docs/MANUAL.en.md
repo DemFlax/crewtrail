@@ -601,7 +601,8 @@ each one says and when it is written.
 
 Once a day (03:00 Europe/Madrid) the nightly reset rebuilds the demo
 (`resetDemo`, `functions/src/demo-reset.js`). It first asks the Apps Script
-Web App to rebuild the demo calendar; if that call fails, nothing else
+Web App to rebuild the demo calendar, creating it again if somebody
+deleted it; if that call fails, nothing else
 happens and nothing in Firestore is touched that night
 (`applyDemoState`, `functions/src/demo-reset.js:422-532`). Otherwise it:
 clears every demo collection — guides, vendors, tours, shifts, trade
