@@ -22,7 +22,7 @@ function loadProxy() {
     if (name === 'firebase-functions/v2/https') return { HttpsError };
     if (name === 'firebase-functions') return { logger: { info() {}, warn() {}, error() {} } };
     if (name === 'firebase-admin/firestore') return { getFirestore: () => ({}), FieldValue: {} };
-    if (name === './shared') return { callAppsScript: direct, sanitizeSecret: value => value };
+    if (name === './shared') return { callAppsScript: direct, leerConAxios: (url, config) => axios.get(url, config), sanitizeSecret: value => value };
     return original(name);
   };
   loaded._compile(`const process = { env: { APPS_SCRIPT_URL: 'https://example.com/script', APPS_SCRIPT_API_KEY: 'invented-key' } };\n${fs.readFileSync(filename, 'utf8')}`, filename);

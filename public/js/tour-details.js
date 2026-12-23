@@ -869,7 +869,7 @@ async function getTourGuestDetails(eventId) {
       const timeoutError = new Error('Timeout');
       timeoutError.code = 'TIMEOUT';
       reject(timeoutError);
-    }, 10000);
+    }, 60000); // The function tries up to three times before giving up.
   });
 
   try {

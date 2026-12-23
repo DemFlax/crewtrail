@@ -402,9 +402,9 @@ párrafo anterior.
 | `Reactivation - <marca>` | Se reactiva un guía desactivado (`functions/src/guides-auth.js:344`). |
 | `New invitation - <marca>` | Se reenvía el enlace de invitación de un guía (`functions/src/guides-auth.js:454`). |
 | `No guide available for the second slot · <fecha>` | El último guía disponible bloqueó una tarde que todavía tiene un posible tour de segundo turno (`functions/src/guide-availability.js:140`). |
-| `Review possible second slot (<fecha>): <n> guests in slot A` | La comprobación nocturna de segundo turno encuentra una franja A ocupada con una franja B libre (`functions/src/second-turn-alerts.js:140`). |
+| `Review possible second slot (<fecha>): <n> guests in slot A` | La comprobación nocturna de segundo turno encuentra una franja A ocupada con una franja B libre (`functions/src/second-turn-alerts.js:136`). |
 | `<n> invoice(s) not uploaded - Deadline passed` | Se envía al manager cuando los guías no suben su factura dentro del plazo de 48 horas (`functions/src/cron-vendor-checks.js:60`). |
-| `⚠️ Missing cost records: <tour> (<fecha>)` | Recuerda a un guía que no ha registrado los costes de proveedores de un tour pasado (`functions/src/cron-vendor-checks.js:169`). |
+| `⚠️ Missing cost records: <tour> (<fecha>)` | Recuerda a un guía que no ha registrado los costes de proveedores de un tour pasado (`functions/src/cron-vendor-checks.js:165`). |
 | `ℹ️ Shift generation <mes> - No active guides` | El generador mensual de turnos no encontró ningún guía activo (`functions/src/shifts.js:222`). |
 | `❌ Critical error generating shifts <mes>` | El generador mensual de turnos falló (`functions/src/shifts.js:358`). |
 | `❌ Error generating reports <mes>` | El generador mensual de facturas falló (`functions/src/guide-invoices.js:165`). |
