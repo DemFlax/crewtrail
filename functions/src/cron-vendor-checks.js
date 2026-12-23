@@ -2,7 +2,7 @@ const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { logger } = require('firebase-functions');
 const { defineSecret } = require('firebase-functions/params');
 const { getFirestore, FieldValue } = require('firebase-admin/firestore');
-const { APP_URL, MANAGER_EMAIL } = require('./shared');
+const { APP_URL, MANAGER_EMAIL, leerJson } = require('./shared');
 const { sendEmail, getEmailTemplate } = require('./vendor-costs');
 
 const appsScriptUrl = defineSecret('APPS_SCRIPT_URL');
@@ -82,6 +82,7 @@ exports.checkUploadDeadlines = onSchedule({
 exports.checkMissingCosts = onSchedule({
   schedule: '0 9 * * *',
   timeZone: 'Europe/Madrid',
+  timeoutSeconds: 150,
   secrets: [appsScriptUrl, appsScriptKey]
 }, async () => {
   const DRY_RUN = false; // ENABLED REAL EMAILS
@@ -102,15 +103,10 @@ exports.checkMissingCosts = onSchedule({
       throw new Error('APPS_SCRIPT_URL not configured');
     }
 
-    const toursResponse = await fetch(
-      `${appsScriptUrlValue}?endpoint=getAssignedTours&startDate=${targetDate}&endDate=${targetDate}&apiKey=${appsScriptKey.value()}`
+    const toursData = await leerJson(
+      `${appsScriptUrlValue}?endpoint=getAssignedTours&startDate=${targetDate}&endDate=${targetDate}&apiKey=${appsScriptKey.value()}`,
+      'Apps Script Error'
     );
-
-    if (!toursResponse.ok) {
-      throw new Error(`Apps Script Error: ${toursResponse.statusText}`);
-    }
-
-    const toursData = await toursResponse.json();
     const tours = toursData.assignments || [];
 
     logger.info(`Found ${tours.length} assigned tours for ${targetDate}`);

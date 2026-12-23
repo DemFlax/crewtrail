@@ -1,4 +1,5 @@
 const axios = require('axios');
+const { logger } = require('firebase-functions');
 
 const APP_URL = process.env.APP_URL || 'http://127.0.0.1:5000';
 const MANAGER_EMAIL = process.env.MANAGER_EMAIL || 'manager@example.com';
@@ -6,6 +7,43 @@ const MANAGER_EMAIL = process.env.MANAGER_EMAIL || 'manager@example.com';
 function sanitizeSecret(value) {
   if (typeof value === 'string') return value.trim();
   return String(value || '').trim();
+}
+
+// Google sometimes hangs or answers 500 for a while, and the next request works.
+// Normal reads take up to 8 seconds. All the attempts fit in the 60 seconds of a function.
+const ESPERAS_MS = [12000, 12000, 25000];
+const PAUSA_MS = 1000;
+
+// Only for reads: a change could be already done when Google hangs, and repeating it would do it twice.
+async function conReintento(leer) {
+  for (let intento = 0; ; intento++) {
+    try {
+      return await leer(ESPERAS_MS[intento]);
+    } catch (error) {
+      const status = error.response?.status ?? error.status;
+      const rechazada = status >= 400 && status < 500 && status !== 429;
+      if (rechazada || intento === ESPERAS_MS.length - 1) throw error;
+      // Not the message: it can carry the address, and the key with it.
+      logger.warn('Apps Script read failed, trying again', { attempt: intento + 1, status, reason: error.code || error.name });
+      await new Promise((resolve) => setTimeout(resolve, PAUSA_MS));
+    }
+  }
+}
+
+function leerConAxios(url, config) {
+  return conReintento((ms) => axios.get(url, { ...config, timeout: ms, signal: AbortSignal.timeout(ms) }));
+}
+
+async function leerJson(url, textoError) {
+  const datos = await conReintento(async (ms) => {
+    const response = await fetch(url, { signal: AbortSignal.timeout(ms) });
+    if (!response.ok) {
+      throw Object.assign(new Error(`${textoError}: ${response.statusText}`), { status: response.status });
+    }
+    return response.json();
+  });
+  if (datos?.error) throw new Error(`${textoError}: ${datos.message || datos.error}`);
+  return datos;
 }
 
 function createCallAppsScript({
@@ -84,6 +122,9 @@ module.exports = {
   MANAGER_EMAIL,
   sanitizeSecret,
   deleteQueryBatch,
+  conReintento,
+  leerConAxios,
+  leerJson,
   callAppsScript,
   createCallAppsScript
 };

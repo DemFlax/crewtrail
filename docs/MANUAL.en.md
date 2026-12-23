@@ -380,9 +380,9 @@ the two guest messages, and when, is in the previous paragraph.
 | `Reactivation - <brand>` | A deactivated guide is reactivated (`functions/src/guides-auth.js:344`). |
 | `New invitation - <brand>` | A guide's invitation link is resent (`functions/src/guides-auth.js:454`). |
 | `No guide available for the second slot · <date>` | The last available guide blocked an afternoon that still has a possible second-slot tour (`functions/src/guide-availability.js:140`). |
-| `Review possible second slot (<date>): <n> guests in slot A` | The nightly second-turn check finds a busy slot A with a free slot B (`functions/src/second-turn-alerts.js:140`). |
+| `Review possible second slot (<date>): <n> guests in slot A` | The nightly second-turn check finds a busy slot A with a free slot B (`functions/src/second-turn-alerts.js:136`). |
 | `<n> invoice(s) not uploaded - Deadline passed` | Sent to the manager when guides miss the 48-hour invoice-upload deadline (`functions/src/cron-vendor-checks.js:60`). |
-| `⚠️ Missing cost records: <tour> (<date>)` | Reminds a guide they have not logged vendor costs for a past tour (`functions/src/cron-vendor-checks.js:169`). |
+| `⚠️ Missing cost records: <tour> (<date>)` | Reminds a guide they have not logged vendor costs for a past tour (`functions/src/cron-vendor-checks.js:165`). |
 | `ℹ️ Shift generation <month> - No active guides` | The monthly shift generator found no active guides (`functions/src/shifts.js:222`). |
 | `❌ Critical error generating shifts <month>` | The monthly shift generator failed (`functions/src/shifts.js:358`). |
 | `❌ Error generating reports <month>` | The monthly invoice generator failed (`functions/src/guide-invoices.js:165`). |

@@ -4,7 +4,7 @@ const { defineSecret } = require('firebase-functions/params');
 const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 
 const vendorCosts = require('./vendor-costs');
-const { sanitizeSecret } = require('./shared');
+const { leerJson, sanitizeSecret } = require('./shared');
 const sendEmail = vendorCosts.sendEmail;
 
 const appsScriptUrl = defineSecret('APPS_SCRIPT_URL');
@@ -25,6 +25,7 @@ const WINDOW_HOURS = 2;
 exports.sendVendorArrivalAlerts = onSchedule({
   schedule: '5 * * * *',
   timeZone: TIME_ZONE,
+  timeoutSeconds: 150,
   secrets: [appsScriptUrl, appsScriptKey]
 }, async () => {
   await runVendorArrivalAlerts();
@@ -49,13 +50,10 @@ async function runVendorArrivalAlerts() {
     if (!APPS_SCRIPT_URL) throw new Error('APPS_SCRIPT_URL not configured');
     const APPS_SCRIPT_API_KEY = sanitizeSecret(appsScriptKey.value());
 
-    const assignedResponse = await fetch(
-      `${APPS_SCRIPT_URL}?endpoint=getAssignedTours&startDate=${today}&endDate=${endDate}&apiKey=${APPS_SCRIPT_API_KEY}`
+    const assignedData = await leerJson(
+      `${APPS_SCRIPT_URL}?endpoint=getAssignedTours&startDate=${today}&endDate=${endDate}&apiKey=${APPS_SCRIPT_API_KEY}`,
+      'Apps Script Error (assigned)'
     );
-    if (!assignedResponse.ok) {
-      throw new Error(`Apps Script Error (assigned): ${assignedResponse.statusText}`);
-    }
-    const assignedData = await assignedResponse.json();
 
     const assignments = Array.isArray(assignedData.assignments) ? assignedData.assignments : [];
     const seenEvents = new Set();

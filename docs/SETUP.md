@@ -40,7 +40,7 @@ Back to the [README](../README.md) · [Español](SETUP.es.md)
    (`functions/src/demo-reset.js:428-441`) — without `APPS_SCRIPT_URL` and
    `APPS_SCRIPT_API_KEY` pointing at a real deployed Web App,
    `callAppsScript` throws `APPS_SCRIPT_URL not configured`
-   (`functions/src/shared.js:26`). `firebase.json` also does not configure
+   (`functions/src/shared.js:64`). `firebase.json` also does not configure
    the Pub/Sub emulator that the Functions emulator needs to load an
    `onSchedule` function, and the Emulator UI has no action to run one on
    demand. The seed data is loaded by the nightly `resetDemo` run on the

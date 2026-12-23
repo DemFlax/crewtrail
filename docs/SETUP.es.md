@@ -41,7 +41,7 @@ Volver al [README](../README.es.md) · [English](SETUP.md)
    llamada falla (`functions/src/demo-reset.js:428-441`) — sin
    `APPS_SCRIPT_URL` y `APPS_SCRIPT_API_KEY` apuntando a un Web App
    desplegado de verdad, `callAppsScript` lanza
-   `APPS_SCRIPT_URL not configured` (`functions/src/shared.js:26`).
+   `APPS_SCRIPT_URL not configured` (`functions/src/shared.js:64`).
    `firebase.json` tampoco
    configura el emulador de Pub/Sub que necesita el emulador de Functions
    para cargar una función `onSchedule`, y la interfaz de los emuladores no

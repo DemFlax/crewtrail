@@ -3,6 +3,7 @@ const { logger } = require('firebase-functions');
 const { defineSecret } = require('firebase-functions/params');
 const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 const { randomUUID } = require('node:crypto');
+const { leerJson } = require('./shared');
 
 const vendorCosts = require('./vendor-costs');
 const sendEmail = vendorCosts.sendEmail;
@@ -23,6 +24,7 @@ const APP_URL = process.env.APP_URL || 'http://127.0.0.1:5000';
 exports.checkSecondTurnAlerts = onSchedule({
   schedule: '0 9 * * *',
   timeZone: 'Europe/Madrid',
+  timeoutSeconds: 150,
   secrets: [appsScriptUrl, appsScriptKey]
 }, async () => {
   const DRY_RUN = false;
@@ -48,21 +50,15 @@ exports.checkSecondTurnAlerts = onSchedule({
     const APPS_SCRIPT_URL = appsScriptUrl.value();
     if (!APPS_SCRIPT_URL) throw new Error('APPS_SCRIPT_URL not configured');
 
-    const assignedResponse = await fetch(
-      `${APPS_SCRIPT_URL}?endpoint=getAssignedTours&startDate=${startDate}&endDate=${endDate}&apiKey=${appsScriptKey.value()}`
+    const assignedData = await leerJson(
+      `${APPS_SCRIPT_URL}?endpoint=getAssignedTours&startDate=${startDate}&endDate=${endDate}&apiKey=${appsScriptKey.value()}`,
+      'Apps Script Error (assigned)'
     );
-    if (!assignedResponse.ok) {
-      throw new Error(`Apps Script Error (assigned): ${assignedResponse.statusText}`);
-    }
-    const assignedData = await assignedResponse.json();
 
-    const unassignedResponse = await fetch(
-      `${APPS_SCRIPT_URL}?endpoint=getUnassignedTours&startDate=${startDate}&endDate=${endDate}&apiKey=${appsScriptKey.value()}`
+    const unassignedData = await leerJson(
+      `${APPS_SCRIPT_URL}?endpoint=getUnassignedTours&startDate=${startDate}&endDate=${endDate}&apiKey=${appsScriptKey.value()}`,
+      'Apps Script Error (unassigned)'
     );
-    if (!unassignedResponse.ok) {
-      throw new Error(`Apps Script Error (unassigned): ${unassignedResponse.statusText}`);
-    }
-    const unassignedData = await unassignedResponse.json();
 
     const tours = [
       ...(assignedData.assignments || []),

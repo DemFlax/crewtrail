@@ -4,7 +4,7 @@ const { logger } = require('firebase-functions');
 const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 const axios = require('axios');
 const crypto = require('crypto');
-const { callAppsScript, sanitizeSecret } = require('./shared');
+const { callAppsScript, leerConAxios, sanitizeSecret } = require('./shared');
 
 // =========================================
 // PROXY 1: Validate Tour
@@ -33,13 +33,11 @@ exports.proxyValidateTour = functions.runWith({
   try {
     const appsScriptUrl = sanitizeSecret(process.env.APPS_SCRIPT_URL);
     const appsScriptApiKey = sanitizeSecret(process.env.APPS_SCRIPT_API_KEY);
-    const url = `${appsScriptUrl}?fecha=${data.fecha}&slot=${data.slot}&apiKey=${appsScriptApiKey}`;
+    const url = `${appsScriptUrl}?fecha=${encodeURIComponent(data.fecha)}&slot=${encodeURIComponent(data.slot)}&apiKey=${appsScriptApiKey}`;
 
     logger.info('Proxying validateTour', { fecha: data.fecha, slot: data.slot });
 
-    const response = await axios.get(url, {
-      headers: { 'Content-Type': 'application/json' }
-    });
+    const response = await leerConAxios(url, { headers: { 'Content-Type': 'application/json' } });
 
     const result = response.data;
 
@@ -145,13 +143,11 @@ exports.proxyGetEventDetails = functions.runWith({
   }
 
   try {
-    const url = `${process.env.APPS_SCRIPT_URL}?endpoint=getEventDetails&eventId=${data.eventId}&apiKey=${process.env.APPS_SCRIPT_API_KEY}`;
+    const url = `${process.env.APPS_SCRIPT_URL}?endpoint=getEventDetails&eventId=${encodeURIComponent(data.eventId)}&apiKey=${process.env.APPS_SCRIPT_API_KEY}`;
 
     logger.info('Proxying getEventDetails', { eventId: data.eventId });
 
-    const response = await axios.get(url, {
-      headers: { 'Content-Type': 'application/json' }
-    });
+    const response = await leerConAxios(url, { headers: { 'Content-Type': 'application/json' } });
 
     const result = response.data;
 
@@ -193,13 +189,11 @@ exports.proxyGetAssignedTours = functions.runWith({
   }
 
   try {
-    const url = `${process.env.APPS_SCRIPT_URL}?endpoint=getAssignedTours&startDate=${data.startDate}&endDate=${data.endDate}&apiKey=${process.env.APPS_SCRIPT_API_KEY}`;
+    const url = `${process.env.APPS_SCRIPT_URL}?endpoint=getAssignedTours&startDate=${encodeURIComponent(data.startDate)}&endDate=${encodeURIComponent(data.endDate)}&apiKey=${process.env.APPS_SCRIPT_API_KEY}`;
 
     logger.info('Proxying getAssignedTours', { startDate: data.startDate, endDate: data.endDate });
 
-    const response = await axios.get(url, {
-      headers: { 'Accept': 'application/json' }
-    });
+    const response = await leerConAxios(url, { headers: { 'Accept': 'application/json' } });
 
     const result = response.data;
 
@@ -235,16 +229,14 @@ exports.proxyGetUnassignedTours = functions.runWith({
 
   try {
     const debugFlag = data.debug ? '1' : '0';
-    const url = `${process.env.APPS_SCRIPT_URL}?endpoint=getUnassignedTours&startDate=${data.startDate}&endDate=${data.endDate}&apiKey=${process.env.APPS_SCRIPT_API_KEY}&debug=${debugFlag}`;
+    const url = `${process.env.APPS_SCRIPT_URL}?endpoint=getUnassignedTours&startDate=${encodeURIComponent(data.startDate)}&endDate=${encodeURIComponent(data.endDate)}&apiKey=${process.env.APPS_SCRIPT_API_KEY}&debug=${debugFlag}`;
 
     logger.info('Proxying getUnassignedTours', {
       startDate: data.startDate,
       endDate: data.endDate
     });
 
-    const response = await axios.get(url, {
-      timeout: 30000
-    });
+    const response = await leerConAxios(url);
 
     const result = response.data;
 
@@ -280,16 +272,14 @@ exports.proxyGetGuideAssignmentCount = functions.runWith({
   }
 
   try {
-    const url = `${process.env.APPS_SCRIPT_URL}?endpoint=getGuideAssignmentCount&startDate=${data.startDate}&endDate=${data.endDate}&apiKey=${process.env.APPS_SCRIPT_API_KEY}`;
+    const url = `${process.env.APPS_SCRIPT_URL}?endpoint=getGuideAssignmentCount&startDate=${encodeURIComponent(data.startDate)}&endDate=${encodeURIComponent(data.endDate)}&apiKey=${process.env.APPS_SCRIPT_API_KEY}`;
 
     logger.info('Proxying getGuideAssignmentCount', {
       startDate: data.startDate,
       endDate: data.endDate
     });
 
-    const response = await axios.get(url, {
-      timeout: 30000
-    });
+    const response = await leerConAxios(url);
 
     const result = response.data;
 
@@ -347,7 +337,7 @@ exports.proxyGetAssignedToursForGuide = functions.runWith({
   }
 
   try {
-    const url = `${process.env.APPS_SCRIPT_URL}?endpoint=getAssignedTours&startDate=${data.startDate}&endDate=${data.endDate}&guideEmail=${encodeURIComponent(guideEmail)}&apiKey=${process.env.APPS_SCRIPT_API_KEY}`;
+    const url = `${process.env.APPS_SCRIPT_URL}?endpoint=getAssignedTours&startDate=${encodeURIComponent(data.startDate)}&endDate=${encodeURIComponent(data.endDate)}&guideEmail=${encodeURIComponent(guideEmail)}&apiKey=${process.env.APPS_SCRIPT_API_KEY}`;
 
     logger.info('Proxying getAssignedTours (scoped)', {
       startDate: data.startDate,
@@ -355,9 +345,7 @@ exports.proxyGetAssignedToursForGuide = functions.runWith({
       role
     });
 
-    const response = await axios.get(url, {
-      headers: { 'Accept': 'application/json' }
-    });
+    const response = await leerConAxios(url, { headers: { 'Accept': 'application/json' } });
 
     const result = response.data;
 
@@ -394,10 +382,10 @@ exports.proxyGetVendorCosts = functions.runWith({
       url += `&vendorName=${encodeURIComponent(data.vendorName)}`;
     }
     if (data.startDate) {
-      url += `&startDate=${data.startDate}`;
+      url += `&startDate=${encodeURIComponent(data.startDate)}`;
     }
     if (data.endDate) {
-      url += `&endDate=${data.endDate}`;
+      url += `&endDate=${encodeURIComponent(data.endDate)}`;
     }
 
     logger.info('Proxying getVendorCosts', {
@@ -406,9 +394,7 @@ exports.proxyGetVendorCosts = functions.runWith({
       hasEnd: !!data.endDate
     });
 
-    const response = await axios.get(url, {
-      headers: { 'Accept': 'application/json' }
-    });
+    const response = await leerConAxios(url, { headers: { 'Accept': 'application/json' } });
 
     const result = response.data;
 
