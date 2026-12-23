@@ -12,10 +12,10 @@ guide's monthly invoice.
 **Live demo: https://crewtrail-demo.web.app** — click *Enter as manager* or
 *Enter as guide*. No sign-up needed; the demo data resets every night.
 
-> Crewtrail is the public, de-identified build of a system that runs in
-> production at a food-tour company in Madrid. Company name, real people,
-> bookings and credentials have been removed; the demo runs on its own
-> Firebase project with invented data.
+> **In production:** [Spain Food Sherpas](https://spainfoodsherpas.com) runs its
+> Madrid food tours on its own version of Crewtrail every day. This repository
+> is the public build: real people, bookings and credentials have been removed,
+> and the demo runs on its own Firebase project with invented data.
 
 ## The problem
 

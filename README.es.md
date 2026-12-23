@@ -14,10 +14,11 @@ costes de proveedores de cada tour y la factura mensual de cada guía.
 reinician cada noche. La interfaz está en inglés por defecto y tiene selector
 de español.
 
-> Crewtrail es la versión pública y anonimizada de un sistema que funciona en
-> producción en una empresa de food tours de Madrid. Se han quitado el nombre
-> de la empresa, las personas reales, las reservas y las credenciales; la demo
-> corre en su propio proyecto de Firebase con datos inventados.
+> **En producción:** [Spain Food Sherpas](https://spainfoodsherpas.com) gestiona
+> a diario sus food tours de Madrid con su propia versión de Crewtrail. Este
+> repositorio es la versión pública: se han quitado las personas reales, las
+> reservas y las credenciales, y la demo corre en su propio proyecto de
+> Firebase con datos inventados.
 
 ## El problema
 
