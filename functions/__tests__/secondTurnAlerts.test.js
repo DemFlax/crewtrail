@@ -320,9 +320,11 @@ describe('second-turn-alerts', () => {
       shiftsByPath: {}
     });
     adminMock.getFirestore.mockImplementation(() => db);
-    global.fetch.mockRejectedValueOnce(new Error('Apps Script down'));
+    global.fetch.mockRejectedValue(new Error('Apps Script down'));
 
-    await expect(checkSecondTurnAlerts()).resolves.toBeUndefined();
+    const run = expect(checkSecondTurnAlerts()).resolves.toBeUndefined();
+    await vi.runAllTimersAsync();
+    await run;
 
     expect(sendEmailMock).not.toHaveBeenCalled();
     expect(functionsMock.logger.error.mock.calls).toContainEqual([
