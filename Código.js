@@ -78,12 +78,32 @@ function setupDemo() {
   if (!props.getProperty('API_KEY')) {
     throw new Error('Set API_KEY in Script Properties before setupDemo.');
   }
-  var calendarId = Calendar.Calendars.insert({ summary: 'Demo tours', timeZone: 'Europe/Madrid' }).id;
+  var calendarId = createDemoCalendar_();
   var rootId = Drive.Files.create({ name: 'Demo tours', mimeType: 'application/vnd.google-apps.folder' }).id;
   var invoicesId = Drive.Files.create({ name: 'Facturas', mimeType: 'application/vnd.google-apps.folder', parents: [rootId] }).id;
   var vendorsId = Sheets.Spreadsheets.create({ properties: { title: 'Proveedores demo' } }).spreadsheetId;
   props.setProperties({ CALENDAR_ID: calendarId, ROOT_FOLDER_ID: rootId, INVOICES_FOLDER_ID: invoicesId, VENDORS_SHEET_ID: vendorsId });
   return { calendarId: calendarId, rootFolderId: rootId, invoicesFolderId: invoicesId, vendorsSheetId: vendorsId };
+}
+
+function createDemoCalendar_() {
+  return Calendar.Calendars.insert({ summary: 'Demo tours', timeZone: 'Europe/Madrid' }).id;
+}
+
+// The demo calendar can be deleted by hand in Google Calendar. The nightly reset
+// then creates it again: its events are invented and the reset puts them back.
+function existingDemoCalendarId_() {
+  var id = demoId_('CALENDAR_ID');
+  try {
+    Calendar.Events.list(id, { maxResults: 1 });
+    return id;
+  } catch (error) {
+    if (String(error).indexOf('Not Found') === -1) throw error;
+  }
+  id = createDemoCalendar_();
+  PropertiesService.getScriptProperties().setProperty('CALENDAR_ID', id);
+  Logger.log('Demo calendar not found: created a new one');
+  return id;
 }
 
 function resetDemoCalendar(params) {
@@ -120,7 +140,7 @@ function resetDemoCalendar(params) {
       if (attendees.length) built.attendees = attendees;
       return built;
     });
-    var calendarId = demoId_('CALENDAR_ID');
+    var calendarId = existingDemoCalendarId_();
     var previous = [];
     var pageToken;
     do {

@@ -183,7 +183,8 @@ with an `apiKey` parameter checked against the `API_KEY` script property.
 - `checkEventsStatus` — used by the cancellation-sync code to check whether
   events still exist/are cancelled.
 - `resetDemoCalendar` — replaces every event on the demo calendar: validates
-  the `apiKey`, validates each incoming event, inserts the new events first
+  the `apiKey`, validates each incoming event, creates the calendar again if
+  it was deleted, inserts the new events first
   (rolling them back if any insert fails), then deletes every previous
   non-cancelled event. `functions/src/shared.js`'s `callAppsScript` sends
   this endpoint as a GET request (only `createDemoBooking` goes by POST), so

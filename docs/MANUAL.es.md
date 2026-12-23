@@ -633,7 +633,8 @@ el texto exacto de cada uno y cuándo se escribe.
 
 Una vez al día (03:00 Europe/Madrid) el reinicio nocturno reconstruye la
 demo (`resetDemo`, `functions/src/demo-reset.js`). Primero pide al Apps
-Script Web App que reconstruya el calendario de la demo; si esa llamada
+Script Web App que reconstruya el calendario de la demo, y que lo cree de
+nuevo si alguien lo ha borrado; si esa llamada
 falla, no pasa nada más y esa noche no se toca Firestore
 (`applyDemoState`, `functions/src/demo-reset.js:422-532`). Si sale bien:
 borra todas las colecciones de la demo — guías, proveedores, tours,
