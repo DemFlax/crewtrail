@@ -159,7 +159,6 @@ const fetchMock = vi.fn();
 const syncModule = loadCommonJsModule('../src/sync-cancellations.js', {
   appendCode: 'module.exports.__test_runSyncCancellations = runSyncCancellations;',
   overrides: {
-    'node-fetch': fetchMock,
     'firebase-functions': {
       logger: functionsMock.logger
     },
@@ -193,12 +192,14 @@ describe('sync-cancellations', () => {
     vi.clearAllMocks();
     adminMock.resetFirebaseAdminMock();
     fetchMock.mockReset();
+    vi.stubGlobal('fetch', fetchMock);
     functionsMock.logger.info.mockClear();
     functionsMock.logger.warn.mockClear();
     functionsMock.logger.error.mockClear();
   });
 
   afterEach(() => {
+    vi.unstubAllGlobals();
     vi.useRealTimers();
   });
 
