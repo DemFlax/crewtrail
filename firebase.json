@@ -3,14 +3,17 @@
     "database": "(default)",
     "location": "eur3",
     "rules": "firestore.rules",
-    "indexes": "firestore.indexes.json"
+    "indexes": "firestore.indexes.json",
+    "predeploy": ["node scripts/deploy-guard.js antes firestore"],
+    "postdeploy": ["node scripts/deploy-guard.js despues firestore"]
   },
   "functions": [
     {
       "source": "functions",
       "codebase": "default",
       "runtime": "nodejs22",
-      "predeploy": ["npm --prefix \"$RESOURCE_DIR/..\" run brand:sync"],
+      "predeploy": ["node scripts/deploy-guard.js antes functions", "npm --prefix \"$RESOURCE_DIR/..\" run brand:sync"],
+      "postdeploy": ["node scripts/deploy-guard.js despues functions"],
       "ignore": [
         "node_modules",
         ".git",
@@ -23,6 +26,8 @@
   "hosting": {
     "public": "dist",
     "appAssociation": "NONE",
+    "predeploy": ["node scripts/deploy-guard.js antes hosting", "npm run build", "node scripts/deploy-guard.js sello hosting"],
+    "postdeploy": ["node scripts/deploy-guard.js despues hosting"],
     "ignore": [
       "firebase.json",
       "**/.DS_Store",
