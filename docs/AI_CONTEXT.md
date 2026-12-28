@@ -76,7 +76,7 @@ main flows, and the Cloud Functions ↔ Apps Script contract in full.
 - `appsscript.json` (33 lines).
 - `babel.config.cjs` (5 lines).
 - `brand.config.json` (8 lines).
-- `firebase.json` (67 lines).
+- `firebase.json` (72 lines).
 - `firestore.indexes.json` (237 lines).
 - `functions/__mocks__/axios.js` (32 lines): `mockFn` `functions/__mocks__/axios.js:1-16`; `fn` `:4-7`.
 - `functions/__mocks__/firebase-admin.js` (196 lines): `mockFn` `functions/__mocks__/firebase-admin.js:1-24`; `fn` `:4-7`; `createEmptySnapshot` `:26-33`; `createQuery` `:35-54`; `createDocRef` `:56-69`; `createCollectionRef` `:71-87`; `createBatch` `:89-98`; `createTransaction` `:100-107`; `resetFirebaseAdminMock` `:149-172`.
@@ -148,6 +148,7 @@ main flows, and the Cloud Functions ↔ Apps Script contract in full.
 - `package-lock.json` (9361 lines).
 - `package.json` (64 lines).
 - `playwright.config.js` (17 lines).
+- `publicar.json` (16 lines).
 - `public/completar-registro.html` (60 lines).
 - `public/css/styles.css` (810 lines).
 - `public/css/tailwind-prod.css` (1 line).
@@ -195,6 +196,7 @@ main flows, and the Cloud Functions ↔ Apps Script contract in full.
 - `public/sw.js` (134 lines): `isHashedAsset` `public/sw.js:59-62`; `isStaticImage` `:64-66`; `networkFirst` `:68-93`; `fetchAndFallback` `:95-100`; `cacheFirst` `:102-113`.
 - `public/tour-details.html` (308 lines).
 - `scripts/brand.js` (119 lines): `luminance` `scripts/brand.js:16-20`; `validateBrand` `:22-59`; `loadBrand` `:61-66`; `writeAppleIcon` `:68-107`; `chunk` `:88-98`.
+- `scripts/deploy-guard.js` (21 lines).
 - `scripts/post-build.js` (51 lines).
 - `tailwind-input.css` (3 lines).
 - `tailwind.config.js` (6 lines).
@@ -203,6 +205,7 @@ main flows, and the Cloud Functions ↔ Apps Script contract in full.
 - `tests/create-demo-booking.test.js` (83 lines): `loadScript` `tests/create-demo-booking.test.js:5-29`.
 - `tests/demo-inbox.test.js` (45 lines).
 - `tests/demo-simulate.test.js` (21 lines).
+- `tests/deploy-guard.test.js` (64 lines).
 - `tests/e2e/set-password.spec.js` (161 lines): `expectPasswordFormUnavailable` `tests/e2e/set-password.spec.js:8-17`; `openExpiredState` `:19-25`.
 - `tests/firestore-rules.test.js` (395 lines): `seed` `tests/firestore-rules.test.js:64-68`; `cost` `:72-79`.
 - `tests/guide-availability-warning.test.js` (76 lines).
@@ -232,7 +235,9 @@ main flows, and the Cloud Functions ↔ Apps Script contract in full.
 `npm run build` runs `brand:sync` (validates `brand.config.json`, writes
 `functions/brand.generated.json`), then Tailwind, `vite build`, and
 `scripts/post-build.js` (writes `dist/manifest.json` from the brand and
-copies the brand's icon). `npm run dev` runs a Vite dev server against the
+copies the brand's icon). `firebase deploy` runs the build itself; for the
+live demo it also runs `scripts/deploy-guard.js` first, which stops a deploy
+that would lose something already published (see docs/SETUP.md). `npm run dev` runs a Vite dev server against the
 Firebase emulators (`firebase emulators:start`); see docs/SETUP.md for the
 full local setup, including the parts of the demo that cannot be exercised
 without a deployed Apps Script Web App. `npm test` runs the Functions Vitest suite
@@ -347,6 +352,9 @@ below).
   the published repository: no hard-coded Firebase project IDs, Apps
   Script `scriptId`, Calendar/Drive/Sheet IDs, API keys, or email
   addresses outside `@example.com`/`@example.org`/`@example.net`.
+  The only exception is the live demo's Firebase project ID, already public
+  in its address, in `publicar.json`: without it the publishing lock does
+  not know which project to protect.
   `public/js/firebase-config.js` carries no configuration values at all —
   it loads them at runtime from `/__/firebase/init.json` (Hosting) or
   `/firebase-config.local.json` (local dev, gitignored), and only those

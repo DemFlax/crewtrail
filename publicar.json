@@ -1,0 +1,16 @@
+{
+  "firebase": {
+    "proyecto": "crewtrail-demo",
+    "hosting": {
+      "codigo": ["public", ":!public/css/tailwind-prod.css", "brand.config.json", "scripts/brand.js", "scripts/post-build.js", "vite.config.js", "package.json", "package-lock.json", "tailwind-input.css", "tailwind.config.js", "firebase.json"],
+      "compilada": "dist",
+      "direccion": "https://crewtrail-demo.web.app"
+    },
+    "functions": {
+      "codigo": ["functions", ":!functions/__tests__", ":!functions/__mocks__", "brand.config.json", "scripts/brand.js"]
+    },
+    "firestore": {
+      "codigo": ["firestore.rules", "firestore.indexes.json"]
+    }
+  }
+}

@@ -80,9 +80,8 @@ si esa petición falla.
    `firebase deploy` pide además el secreto `MAKE_WEBHOOK_URL`, que solo usa
    la integración de reservas de producción y la demo no ejecuta: vale
    cualquier valor de relleno.
-5. Construir y desplegar:
+5. Desplegar (también ejecuta `npm run build`):
    ```
-   npm run build
    firebase deploy
    ```
    `firebase deploy` también pedirá el parámetro de Cloud Functions
@@ -92,6 +91,18 @@ si esa petición falla.
    proyecto; en cualquier otro caso deja todas las cuentas intactas.
 6. Lanzar la función de reinicio nocturno una vez a mano para que la demo
    empiece con datos en vez de esperar a su primera ejecución programada.
+
+## Publicar la demo en vivo
+
+Solo para quien mantiene https://crewtrail-demo.web.app. Cada
+`firebase deploy` a ese proyecto ejecuta antes `scripts/deploy-guard.js`, que
+compara la versión nueva con la publicada y se para si se perdería algo. La
+comparación la hace una herramienta que no está en este repositorio; sin ella
+no se puede publicar la demo en vivo. `publicar.json` dice qué se compara. La
+web dice su commit en `/publicado.json`; las funciones y las reglas se apuntan
+en etiquetas `empezado/<parte>/<fecha>` y `publicado/<parte>/<fecha>`, que no
+se mueven ni se borran. En cualquier otro proyecto de Firebase no se
+hace nada de esto. El proyecto de Apps Script queda fuera.
 
 ## Marca
 
