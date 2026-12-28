@@ -91,8 +91,10 @@ Only for the maintainers of https://crewtrail-demo.web.app. Every
 compares the new version with the published one and stops if something would
 be lost. The comparison is done by a release tool that is not part of this
 repository; without it, the live demo cannot be published. `publicar.json`
-says what is compared, and the release tool records each published commit as a
-`publicado/<part>/<date>` tag. Deploys to any other Firebase project skip all
+says what is compared. The website states its commit in `/publicado.json`;
+functions and rules are recorded as `empezado/<part>/<date>` (started) and
+`publicado/<part>/<date>` (finished) tags, which must not be moved or deleted.
+Deploys to any other Firebase project skip all
 of this. The Apps Script project is not covered.
 
 ## Branding

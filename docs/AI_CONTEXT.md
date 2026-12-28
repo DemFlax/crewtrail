@@ -352,6 +352,9 @@ below).
   the published repository: no hard-coded Firebase project IDs, Apps
   Script `scriptId`, Calendar/Drive/Sheet IDs, API keys, or email
   addresses outside `@example.com`/`@example.org`/`@example.net`.
+  The only exception is the live demo's Firebase project ID, already public
+  in its address, in `publicar.json`: without it the publishing lock does
+  not know which project to protect.
   `public/js/firebase-config.js` carries no configuration values at all —
   it loads them at runtime from `/__/firebase/init.json` (Hosting) or
   `/firebase-config.local.json` (local dev, gitignored), and only those

@@ -98,9 +98,10 @@ Solo para quien mantiene https://crewtrail-demo.web.app. Cada
 `firebase deploy` a ese proyecto ejecuta antes `scripts/deploy-guard.js`, que
 compara la versión nueva con la publicada y se para si se perdería algo. La
 comparación la hace una herramienta que no está en este repositorio; sin ella
-no se puede publicar la demo en vivo. `publicar.json` dice qué se compara, y
-cada commit publicado queda apuntado en una etiqueta
-`publicado/<parte>/<fecha>`. En cualquier otro proyecto de Firebase no se
+no se puede publicar la demo en vivo. `publicar.json` dice qué se compara. La
+web dice su commit en `/publicado.json`; las funciones y las reglas se apuntan
+en etiquetas `empezado/<parte>/<fecha>` y `publicado/<parte>/<fecha>`, que no
+se mueven ni se borran. En cualquier otro proyecto de Firebase no se
 hace nada de esto. El proyecto de Apps Script queda fuera.
 
 ## Marca
