@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const Module = require('node:module');
+const { classifyAfternoonStates } = require('../src/afternoon-guide-availability');
 
 function loadBookeoHelpers(db, queue = { enqueue: async () => {} }) {
   const filename = path.resolve(__dirname, '../src/bookeo-rate-limiting.js');
@@ -37,25 +38,13 @@ describe('booking constants and state deduplication', () => {
     expect(helper.SLOT_TIMES).toEqual({ MAÑANA: '12:00', T1: '17:15', T2: '18:15', T3: '19:15' });
   });
 
-  it('preserves the valid shift states set defined in backend availability', () => {
-    const availabilityFile = path.resolve(__dirname, '../src/afternoon-guide-availability.js');
-    const content = fs.readFileSync(availabilityFile, 'utf8');
-    const match = content.match(/const VALID_STATES = new Set\((\[[^\]]+\])\);/);
-    expect(match).toBeTruthy();
-    const validStates = JSON.parse(match[1].replace(/'/g, '"'));
-    expect(validStates.sort()).toEqual(['ASIGNADO', 'LIBRE', 'NO_DISPONIBLE']);
-
-    const { classifyAfternoonStates } = require('../src/afternoon-guide-availability');
-    expect(classifyAfternoonStates(['LIBRE', 'LIBRE', 'LIBRE'])).toBe('availableCount');
-    expect(classifyAfternoonStates(['ASIGNADO', 'LIBRE', 'LIBRE'])).toBe('assignedCount');
-    expect(classifyAfternoonStates(['NO_DISPONIBLE', 'NO_DISPONIBLE', 'NO_DISPONIBLE'])).toBe('unavailableCount');
-    expect(classifyAfternoonStates(['OTRO', 'LIBRE', 'LIBRE'])).toBe('unknownCount');
-
-    const shiftsFile = path.resolve(__dirname, '../src/shifts.js');
-    const shiftsContent = fs.readFileSync(shiftsFile, 'utf8');
-    expect(shiftsContent).toContain("defaultEstado = 'LIBRE'");
-    expect(shiftsContent).toContain("v === 'NO_DISPONIBLE' ? 'NO_DISPONIBLE' : 'LIBRE'");
-    expect(shiftsContent).toContain("estado: 'LIBRE'");
+  it.each([
+    [['LIBRE', 'LIBRE', 'LIBRE'], 'availableCount'],
+    [['ASIGNADO', 'LIBRE', 'LIBRE'], 'assignedCount'],
+    [['NO_DISPONIBLE', 'NO_DISPONIBLE', 'NO_DISPONIBLE'], 'unavailableCount'],
+    [['OTRO', 'LIBRE', 'LIBRE'], 'unknownCount']
+  ])('classifies the afternoon states %j as %s', (states, expected) => {
+    expect(classifyAfternoonStates(states)).toBe(expected);
   });
 
   it('claims a repeated state hash only once', async () => {

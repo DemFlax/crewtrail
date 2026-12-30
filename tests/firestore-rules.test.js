@@ -21,6 +21,10 @@ const {
   setDoc,
   updateDoc,
   deleteDoc,
+  collection,
+  query,
+  where,
+  getDocs,
   serverTimestamp,
   Timestamp
 } = require('firebase/firestore');
@@ -259,6 +263,44 @@ describe('demo inbox and metadata', () => {
       }
     });
   }
+});
+
+// ========== TRADE OFFERS ==========
+describe('trade_offers', () => {
+  const path = 'trade_offers/offer-1';
+  const clients = [
+    ['guide who owns the offer', () => guideCtx('guide1')],
+    ['guide who does not own the offer', () => guideCtx('guide2')],
+    ['manager', () => managerCtx()],
+    ['unauthenticated user', () => unauthCtx()]
+  ];
+
+  // The app only reads offers through queries, which the rules evaluate as list, not get.
+  const openOffers = (client) =>
+    query(collection(client.firestore(), 'trade_offers'), where('status', '==', 'OPEN'));
+
+  beforeEach(async () => {
+    await seed(path, { status: 'OPEN', offerGuideId: 'guide1' });
+  });
+
+  it('allows guides and managers to read offers', async () => {
+    await assertSucceeds(getDoc(doc(guideCtx('guide2').firestore(), path)));
+    await assertSucceeds(getDoc(doc(managerCtx().firestore(), path)));
+    await assertSucceeds(getDocs(openOffers(guideCtx('guide2'))));
+    await assertSucceeds(getDocs(openOffers(managerCtx())));
+  });
+
+  it('BLOCKS unauthenticated reads', async () => {
+    await assertFails(getDoc(doc(unauthCtx().firestore(), path)));
+    await assertFails(getDocs(openOffers(unauthCtx())));
+  });
+
+  it.each(clients)('BLOCKS direct writes by a %s (must use the callables)', async (_role, client) => {
+    const db = client().firestore();
+    await assertFails(setDoc(doc(db, 'trade_offers/offer-2'), { status: 'OPEN', offerGuideId: 'guide1' }));
+    await assertFails(updateDoc(doc(db, path), { status: 'CANCELLED' }));
+    await assertFails(deleteDoc(doc(db, path)));
+  });
 });
 
 // ========== CONFIG WHITELIST ==========
