@@ -28,28 +28,29 @@ function response() {
 }
 
 describe('Firestore profiles for tour emails', () => {
-  const serviceAccounts = [
-    'apps-script@example.com',
-    '123456789-compute@example.com',
-    'project@example.com'
-  ];
-  const exampleAccountPattern = /^[a-z0-9][a-z0-9._-]*@example\.com$/;
   it('keeps the function private when no caller is configured', () => {
     expect(loadModule().getTourEmailGuides.options).toMatchObject({ invoker: 'private', cors: false });
   });
 
-  it.each(serviceAccounts)('restricts invocation to the configured service account: %s', (caller) => {
-    expect(loadModule().invocationOptions(caller, exampleAccountPattern).invoker).toEqual([caller]);
+  it.each([
+    'apps-script@test-project.iam.gserviceaccount.com',
+    '123456789-compute@developer.gserviceaccount.com',
+    'test-project@appspot.gserviceaccount.com'
+  ])('restricts invocation to the configured service account: %s', (caller) => {
+    expect(loadModule(caller).getTourEmailGuides.options.invoker).toEqual([caller]);
   });
 
-  it.each(['allUsers', 'allAuthenticatedUsers', `serviceAccount:${serviceAccounts[0]}`])
+  it.each([
+    'allUsers',
+    'allAuthenticatedUsers',
+    'manager@example.com',
+    'serviceAccount:apps@test.iam.gserviceaccount.com',
+    'apps@test.iam.gserviceaccount.com.example.com',
+    'apps@fakegserviceaccount.com'
+  ])
     ('rejects unsafe or invalid invoker configuration: %s', (caller) => {
-      expect(() => loadModule().invocationOptions(caller, exampleAccountPattern)).toThrow('must be a service account email');
+      expect(() => loadModule(caller)).toThrow('must be a service account email');
     });
-
-  it('rejects an ordinary example address with the production validator', () => {
-    expect(() => loadModule('manager@example.com')).toThrow('must be a service account email');
-  });
 
   it('projects email contact fields without serializing identity, address or banking data', async () => {
     const get = vi.fn(async () => ({ docs: [{

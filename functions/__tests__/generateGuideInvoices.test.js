@@ -321,7 +321,13 @@ describe('generateGuideInvoicesForMonth', () => {
     expect(createCalls).toHaveLength(0);
   });
 
-  it('keeps the invoice creation even when demo inbox summary fails', async () => {
+  // The real sendEmail reports a failed delivery by returning false; a rejection covers
+  // any other error raised while the summary is being sent.
+  it.each([
+    ['returns false', async () => false, []],
+    ['throws', async () => { throw new Error('Demo inbox unavailable'); },
+      [{ guideId: 'SYSTEM', guideName: 'Email Notification', error: 'Demo inbox unavailable' }]]
+  ])('keeps the invoice creation even when writing the demo inbox summary %s', async (_failure, sendSummary, expectedErrors) => {
     const { db, savedInvoices, createCalls } = createInvoicesDb({
       guides: [
         { id: 'guide-1', estado: 'activo', nombre: 'Ana', email: 'ana@example.com' }
@@ -334,15 +340,19 @@ describe('generateGuideInvoicesForMonth', () => {
       ]
     });
     adminMock.getFirestore.mockImplementation(() => db);
-    axiosMock.post.mockImplementation(async () => {
-      throw new Error('Demo inbox unavailable');
-    });
+    invoiceVendorCostsStub.sendEmail.mockImplementationOnce(sendSummary);
 
     const result = await generateGuideInvoicesForMonth(new Date(Date.UTC(2026, 1, 1)), {
       notifyManager: true
     });
 
-    expect(result.generated).toBe(1);
+    expect(invoiceVendorCostsStub.sendEmail).toHaveBeenCalledOnce();
+    expect(result).toEqual({
+      invoiceMonth: '2026-02',
+      generated: 1,
+      errors: expectedErrors,
+      generatedGuides: [{ name: 'Ana', email: 'ana@example.com' }]
+    });
     expect(createCalls).toHaveLength(1);
     expect(savedInvoices.get('REPORT_guide-1_2026-02')).toMatchObject({
       totalSalary: 50

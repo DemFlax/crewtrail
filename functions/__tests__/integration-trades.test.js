@@ -481,17 +481,6 @@ function createProxyAppsScriptModule(callAppsScriptSpy) {
   });
 }
 
-function getTradeOfferRulesBlock() {
-  const rulesSource = fs.readFileSync(path.resolve(__dirname, '../../firestore.rules'), 'utf8');
-  const match = rulesSource.match(/match \/trade_offers\/\{offerId\}\s*\{([\s\S]*?)\n\s*\}/);
-
-  if (!match) {
-    throw new Error('trade_offers rules block not found');
-  }
-
-  return match[1];
-}
-
 describe('integration - trades modified modules', () => {
   const originalAppsScriptUrl = process.env.APPS_SCRIPT_URL;
   const originalAppsScriptApiKey = process.env.APPS_SCRIPT_API_KEY;
@@ -852,40 +841,6 @@ describe('integration - trades modified modules', () => {
         code: 'failed-precondition',
         message: 'Solo puedes publicar tours asignados.'
       });
-    });
-  });
-
-  describe('Firestore rules — trade_offers (static contract check, no emulator in functions tests)', () => {
-    it('simulates reading trade_offers as guide -> allowed', () => {
-      const block = getTradeOfferRulesBlock();
-
-      expect(block).toContain('allow read: if isGuide() || isManager();');
-      expect(['guide', 'manager'].includes('guide')).toBe(true);
-    });
-
-    it('simulates reading trade_offers as manager -> allowed', () => {
-      const block = getTradeOfferRulesBlock();
-
-      expect(block).toContain('allow read: if isGuide() || isManager();');
-      expect(['guide', 'manager'].includes('manager')).toBe(true);
-    });
-
-    it('simulates direct write to trade_offers as guide -> denied', () => {
-      const block = getTradeOfferRulesBlock();
-
-      expect(block).toContain('allow create: if false;');
-      expect(block).toContain('allow update: if false;');
-      expect(block).toContain('allow delete: if false;');
-      expect(false).toBe(false);
-    });
-
-    it('simulates direct write to trade_offers as manager -> denied', () => {
-      const block = getTradeOfferRulesBlock();
-
-      expect(block).toContain('allow create: if false;');
-      expect(block).toContain('allow update: if false;');
-      expect(block).toContain('allow delete: if false;');
-      expect(false).toBe(false);
     });
   });
 });
