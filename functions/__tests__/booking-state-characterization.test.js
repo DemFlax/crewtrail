@@ -42,7 +42,8 @@ describe('booking constants and state deduplication', () => {
     [['LIBRE', 'LIBRE', 'LIBRE'], 'availableCount'],
     [['ASIGNADO', 'LIBRE', 'LIBRE'], 'assignedCount'],
     [['NO_DISPONIBLE', 'NO_DISPONIBLE', 'NO_DISPONIBLE'], 'unavailableCount'],
-    [['OTRO', 'LIBRE', 'LIBRE'], 'unknownCount']
+    [['OTRO', 'LIBRE', 'LIBRE'], 'unknownCount'],
+    [[undefined, 'LIBRE', 'LIBRE'], 'unknownCount']
   ])('classifies the afternoon states %j as %s', (states, expected) => {
     expect(classifyAfternoonStates(states)).toBe(expected);
   });

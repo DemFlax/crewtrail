@@ -40,7 +40,14 @@ describe('Firestore profiles for tour emails', () => {
     expect(loadModule(caller).getTourEmailGuides.options.invoker).toEqual([caller]);
   });
 
-  it.each(['allUsers', 'allAuthenticatedUsers', 'manager@example.com', 'serviceAccount:apps@test.iam.gserviceaccount.com'])
+  it.each([
+    'allUsers',
+    'allAuthenticatedUsers',
+    'manager@example.com',
+    'serviceAccount:apps@test.iam.gserviceaccount.com',
+    'apps@test.iam.gserviceaccount.com.example.com',
+    'apps@fakegserviceaccount.com'
+  ])
     ('rejects unsafe or invalid invoker configuration: %s', (caller) => {
       expect(() => loadModule(caller)).toThrow('must be a service account email');
     });
