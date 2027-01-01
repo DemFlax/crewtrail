@@ -183,18 +183,24 @@ describe('One vendor costs spreadsheet per year', () => {
     expect(Object.keys(sheets.other)).toEqual(['2027-01']);
   });
 
-  it.each(['', '2027-13-01', '2031-01-05'])('rejects the date "%s" without creating a file', (date) => {
+  it.each(['', '2027-13-01', '2027-02-31', '2031-01-05'])('rejects the date "%s" without creating a file', (date) => {
     const { writeCost, sheets } = loadAppsScript();
     expect(writeCost(date, 20)).toMatchObject({ error: true, code: 'SHEET_WRITE_FAILED' });
     expect(Object.keys(sheets)).toEqual(['original']);
   });
 
-  it('fails instead of writing to a year file that is in the trash', () => {
+  it.each([['original', '2026-12-31'], ['y2027', '2027-01-05']])('fails instead of writing to %s when it is in the trash', (id, date) => {
     const { writeCost, sheets, trashed } = loadAppsScript({ props: { VENDORS_SHEET_ID_2027: 'y2027' } });
     sheets.y2027 = {};
-    trashed.add('y2027');
-    expect(writeCost('2027-01-05', 20)).toMatchObject({ error: true, code: 'SHEET_WRITE_FAILED' });
-    expect(sheets.y2027).toEqual({});
+    trashed.add(id);
+    expect(writeCost(date, 20)).toMatchObject({ error: true, code: 'SHEET_WRITE_FAILED' });
+    expect(sheets[id]).toEqual({});
+  });
+
+  it('includes the file of a year when the period covers only part of it', () => {
+    const { sheets, readCosts } = loadAppsScript({ props: { VENDORS_SHEET_ID_2027: 'y2027' } });
+    sheets.y2027 = { '2027-05': [['header'], row('2027-05-01', 40)] };
+    expect(readCosts('2027-03-01', '2027-06-30')).toEqual([40]);
   });
 
   it('forgets the year files when setupDemo starts a new demo', () => {

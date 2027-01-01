@@ -2237,12 +2237,14 @@ function vendorsSheetIdsToRead_(startDate, endDate) {
 }
 
 function vendorsSheetIdToWrite_(fecha) {
-  var parts = String(fecha || '').match(/^(\d{4})-(?:0[1-9]|1[0-2])-\d{2}$/);
-  var year = parts ? Number(parts[1]) : NaN;
-  if (!(year <= lastVendorCostsYear_())) throw new Error('Invalid cost date: ' + fecha);
-  if (year <= ORIGINAL_VENDORS_SHEET_LAST_YEAR) return demoId_('VENDORS_SHEET_ID');
+  var day = new Date(fecha + 'T12:00:00Z');
+  var isRealDay = !isNaN(day.getTime()) && day.toISOString().slice(0, 10) === fecha;
+  var year = day.getUTCFullYear();
+  if (!isRealDay || year > lastVendorCostsYear_()) throw new Error('Invalid cost date: ' + fecha);
 
-  var id = PropertiesService.getScriptProperties().getProperty('VENDORS_SHEET_ID_' + year) || createVendorsSheet_(year);
+  var id = year <= ORIGINAL_VENDORS_SHEET_LAST_YEAR
+    ? demoId_('VENDORS_SHEET_ID')
+    : PropertiesService.getScriptProperties().getProperty('VENDORS_SHEET_ID_' + year) || createVendorsSheet_(year);
   if (Drive.Files.get(id, { fields: 'trashed' }).trashed) {
     throw new Error('The ' + year + ' vendor costs spreadsheet is in the Drive trash: restore it to continue.');
   }
