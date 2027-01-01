@@ -325,13 +325,13 @@ before approving (`updateTourField`, `deleteTour`,
 (`approveCurrentInvoice`, `ensureApproveWithoutInvoiceButton`), or resend the
 accounting notification (`ensureResendAccountingButton`). While an invoice
 is still in manager review or was rejected, a **Refresh** button
-(`refreshBtn`, `public/manager-invoices.html:384-391`,
+(`refreshBtn`, `public/manager-invoices.html:386-393`,
 `public/js/manager-invoices.js:101,190,628-633`) re-runs the invoice's cost
 computation and shows "No new data found" if nothing changed; a **Send to
 Guide for Approval** button (`sendToGuideBtn`,
-`public/manager-invoices.html:396-399`) sends the edited tour list back to
+`public/manager-invoices.html:398-401`) sends the edited tour list back to
 the guide for approval ("Report sent to guide successfully"); a **Reject
-Invoice** button (`rejectBtn`, `public/manager-invoices.html:362-369`)
+Invoice** button (`rejectBtn`, `public/manager-invoices.html:364-371`)
 asks for a rejection reason and shows "✓ Invoice rejected. The guide will
 receive an email." A **Generate previous month reports** button
 (`generatePrevMonthBtn`, `public/js/manager-invoices.js:81`,

@@ -552,6 +552,10 @@ window.openEditModal = async function (invoiceId) {
     commentsSection.classList.add('hidden');
   }
 
+  const hasInvoicePdf = !invoice.pdfDeleted &&
+    Boolean(invoice.officialInvoicePdfUrl || invoice.invoiceFileUrl || invoice.pdfDriveId);
+  document.getElementById('invoice-pdf-section').classList.toggle('hidden', !hasInvoicePdf);
+
   // Sección de Verificación Manager si PENDING_MANAGER_VERIFICATION
   const verificationSection = document.getElementById('manager-verification-section');
   const rejectionField = document.getElementById('rejection-field');
@@ -579,7 +583,6 @@ window.openEditModal = async function (invoiceId) {
   if (isPendingManagerVerification || canApproveWithoutInvoice) {
     console.log('Showing verification section');
     verificationSection.classList.remove('hidden');
-    verificationSection.style.display = 'block'; // Force display
     // En MANAGER_REVIEW y PENDING_GUIDE_APPROVAL la factura sigue siendo editable:
     // mantener tabla de tours visible y boton de enviar/actualizar a guia.
     const isEditableModeWithGodApprove =
@@ -587,9 +590,6 @@ window.openEditModal = async function (invoiceId) {
 
     // Mostrar total
     document.getElementById('verification-total').textContent = `${invoice.totalSalary.toFixed(2)}€`;
-
-    const pdfButton = document.getElementById('verification-pdf-link');
-    pdfButton.style.display = invoice.officialInvoicePdfUrl ? 'inline' : 'none';
 
     // Ocultar tabla de tours y botones de edición
     const toursContainer = document.getElementById('tours-table-container');
@@ -659,7 +659,6 @@ window.openEditModal = async function (invoiceId) {
   // Estilo rojo si el último envío automático falló; azul si fue OK o legacy.
   const resendAccountingBtn = ensureResendAccountingButton();
   if (resendAccountingBtn) {
-    const hasInvoicePdf = !!(invoice.officialInvoicePdfUrl || invoice.invoiceFileUrl || invoice.pdfDriveId);
     const isApprovedWithInvoice = invoice.status === 'APPROVED' && !invoice.approvedWithoutInvoice;
     const accountingFailed = invoice.accountingEmailSent === false;
 
