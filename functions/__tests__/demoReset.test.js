@@ -335,7 +335,7 @@ describe('buildDemoState', () => {
     expect(approved.officialInvoiceNumber).toBeTruthy();
     expect(approved.officialInvoiceUploadedAt).toBeInstanceOf(Date);
     // No hay un PDF real en Drive para la demo: pdfDeleted (no invoiceFileUrl)
-    // hace que public/js/guide-invoices.js:565-578 muestre el aviso en vez de
+    // hace que renderPdfButton (public/js/guide-invoices.js) muestre el aviso en vez de
     // un enlace "Download PDF" activo que llevaria a un fichero inexistente.
     expect(approved.pdfDeleted).toBe(true);
     expect(approved.invoiceFileUrl).toBeUndefined();

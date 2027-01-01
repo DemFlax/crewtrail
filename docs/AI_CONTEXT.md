@@ -82,6 +82,7 @@ main flows, and the Cloud Functions ↔ Apps Script contract in full.
 - `functions/__mocks__/firebase-admin.js` (196 lines): `mockFn` `functions/__mocks__/firebase-admin.js:1-24`; `fn` `:4-7`; `createEmptySnapshot` `:26-33`; `createQuery` `:35-54`; `createDocRef` `:56-69`; `createCollectionRef` `:71-87`; `createBatch` `:89-98`; `createTransaction` `:100-107`; `resetFirebaseAdminMock` `:149-172`.
 - `functions/__mocks__/firebase-functions.js` (86 lines): `mockFn` `functions/__mocks__/firebase-functions.js:1-20`; `fn` `:4-7`; `wrapTrigger` `:22-28`; `constructor` `:31-36`.
 - `functions/__mocks__/googleapis.js` (75 lines): `mockFn` `functions/__mocks__/googleapis.js:1-16`; `fn` `:4-7`.
+- `functions/__tests__/accountingInvoiceEmail.test.js` (100 lines): the accounting email carries the invoice, and a failure is not reported as sent.
 - `functions/__tests__/afternoonGuideAvailability.test.js` (63 lines): `database` `functions/__tests__/afternoonGuideAvailability.test.js:3-18`.
 - `functions/__tests__/appendVendorCosts.test.js` (429 lines): `loadCommonJsModule` `functions/__tests__/appendVendorCosts.test.js:9-26`; `wrapHandler` `:28-30`; `createSnapshot` `:32-39`; `createAppendDb` `:41-99`.
 - `functions/__tests__/appsScriptDemoCalendar.test.js` (85 lines): `loadAppsScript` `functions/__tests__/appsScriptDemoCalendar.test.js:9-41`.
@@ -94,11 +95,12 @@ main flows, and the Cloud Functions ↔ Apps Script contract in full.
 - `functions/__tests__/declaredDependencies.test.js` (36 lines): `packageName` `functions/__tests__/declaredDependencies.test.js:8-11`; `externalPackages` `:13-19`.
 - `functions/__tests__/deleteFromGoogleDrive.test.js` (151 lines): `loadCommonJsModule` `functions/__tests__/deleteFromGoogleDrive.test.js:13-30`; `allLoggedText` `:68-74`; `mockFetchResponse` `:76-85`.
 - `functions/__tests__/demoAuth.test.js` (113 lines): `loadDemoAuth` `functions/__tests__/demoAuth.test.js:5-28`.
-- `functions/__tests__/demoMail.test.js` (37 lines): `inbox` `functions/__tests__/demoMail.test.js:3-18`; `collection` `:6-15`; `add` `:9-13`.
+- `functions/__tests__/demoMail.test.js` (46 lines): `inbox` `functions/__tests__/demoMail.test.js:3-18`; `collection` `:6-15`; `add` `:9-13`.
 - `functions/__tests__/demoReset.test.js` (715 lines): `createFakeDb` `functions/__tests__/demoReset.test.js:5-57`; `docRef` `:8-15`; `createFakeAuth` `:59-86`; `loadDemoReset` `:88-110`.
 - `functions/__tests__/demoSimulate.test.js` (248 lines): `loadCallable` `functions/__tests__/demoSimulate.test.js:10-59`; `loadRealCallAppsScript` `:65-76`; `fakeAxios` `:80-90`; `post` `:82-87`.
 - `functions/__tests__/frontend-function-names-characterization.test.js` (19 lines).
 - `functions/__tests__/generateGuideInvoices.test.js` (450 lines): `loadCommonJsModule` `functions/__tests__/generateGuideInvoices.test.js:10-27`; `wrapHandler` `:29-31`; `createSnapshot` `:33-40`; `matchesFilters` `:42-50`; `createQuery` `:52-78`; `where` `:56-59`; `createInvoicesDb` `:80-149`.
+- `functions/__tests__/getOfficialInvoicePdf.test.js` (119 lines): who can download an official invoice, and its errors.
 - `functions/__tests__/integration-trades.test.js` (846 lines): `loadCommonJsModule` `functions/__tests__/integration-trades.test.js:9-26`; `createTimestampLike` `:28-34`; `normalizeFirestoreValue` `:36-42`; `applyFirestorePatch` `:44-62`; `createSnapshot` `:64-71`; `createQuerySnapshot` `:73-82`; `forEach` `:78-80`; `createMemoryFirestore` `:84-255`; `listCollectionDocs` `:90-99`; `setDoc` `:101-104`; `updateDoc` `:106-109`; `deleteDoc` `:111-113`; `makeDocRef` `:115-133`; `matchesFilters` `:135-146`; `makeQuery` `:148-169`; `makeCollectionRef` `:171-187`; `applyOperation` `:189-203`; `__getDoc` `:249-251`; `guidePath` `:257-259`; `shiftPath` `:261-263`; `offerPath` `:265-267`; `createGuideDoc` `:269-271`; `createShiftDoc` `:273-294`; `createOfferDoc` `:296-340`; `makeGuideRequest` `:342-353`; `makeManagerRequest` `:355-365`; `resetAxiosMock` `:367-374`; `createSharedModule` `:381-392`; `createTradesModule` `:394-420`; `createShiftsModuleForTests` `:422-454`; `createProxyAppsScriptModule` `:456-482`.
 - `functions/__tests__/invoice-characterization.test.js` (93 lines): `loadInvoices` `functions/__tests__/invoice-characterization.test.js:5-38`; `query` `:40-52`.
 - `functions/__tests__/onCreateGuide.test.js` (419 lines): `loadCommonJsModule` `functions/__tests__/onCreateGuide.test.js:9-26`; `createGuideSnapshot` `:28-34`; `createOnCreateGuideDb` `:36-120`.
@@ -127,7 +129,7 @@ main flows, and the Cloud Functions ↔ Apps Script contract in full.
 - `functions/src/brand.js` (10 lines): `getBrand` `functions/src/brand.js:5-9`.
 - `functions/src/cron-vendor-checks.js` (192 lines).
 - `functions/src/demo-auth.js` (84 lines): `readSeed` `functions/src/demo-auth.js:13-17`; `firstGuideId` `:19-23`; `demoAccountEmails` `:41-46`.
-- `functions/src/demo-mail.js` (45 lines): `sendDemoMail` `functions/src/demo-mail.js:4-16`; `writeBookingEmails` `:19-43`.
+- `functions/src/demo-mail.js` (47 lines): `sendDemoMail` `functions/src/demo-mail.js:4-18`; `writeBookingEmails` `:21-45`.
 - `functions/src/demo-reset.js` (620 lines): `normalizeToday` `functions/src/demo-reset.js:62-68`; `sumDays` `:70-74`; `madridOffset` `:76-83`; `getTimeZoneOffsetMilliseconds` `:89-102`; `madridInstant` `:104-115`; `addMinutes` `:117-121`; `rowId` `:125-129`; `processNamedList` `:131-161`; `processTours` `:163-185`; `processBookings` `:187-229`; `slug` `:231-233`; `managerIsValid` `:235-238`; `validTours` `:242-244`; `validGuides` `:246-248`; `buildDemoState` `:252-398`; `toAppsScriptEvent` `:402-420`; `applyDemoState` `:422-532`; `readSeed` `:536-539`; `toMillis` `:541-547`; `resetDemoHandler` `:549-598`; `buildProductionDeps` `:600-610`.
 - `functions/src/demo-simulate.js` (125 lines): `readDemoSeed` `functions/src/demo-simulate.js:13-16`; `pickSimulatedBooking` `:18-33`; `madridOffset` `:35-42`; `releaseBooking` `:76-86`.
 - `functions/src/guide-availability.js` (164 lines): `createGuideAvailabilityModule` `functions/src/guide-availability.js:16-162`.
@@ -162,7 +164,7 @@ main flows, and the Cloud Functions ↔ Apps Script contract in full.
 - `public/index.html` (27 lines).
 - `public/js/calendar-api.js` (121 lines): `validateTour` `public/js/calendar-api.js:20-29`; `addGuideToCalendarEvent` `:37-46`; `isInvitationPending` `:52-55`; `confirmGuideInvitation` `:65-73`; `removeGuideFromCalendarEvent` `:81-90`; `getTourGuestDetails` `:99-121`.
 - `public/js/completar-registro.js` (117 lines): `handleEmailLink` `public/js/completar-registro.js:18-104`; `init` `:106-108`; `showError` `:110-115`.
-- `public/js/demo-inbox.js` (135 lines): `millis` `public/js/demo-inbox.js:14-22`; `renderInbox` `:24-83`; `showState` `:29-38`; `startDemoInbox` `:85-135`; `paint` `:99-103`.
+- `public/js/demo-inbox.js` (138 lines): `millis` `public/js/demo-inbox.js:16-24`; `renderInbox` `:26-86`; `showState` `:31-40`; `startDemoInbox` `:88-138`; `paint` `:102-106`.
 - `public/js/demo-simulate.js` (64 lines): `renderSimulateStatus` `public/js/demo-simulate.js:16-27`; `startSimulateBooking` `:29-64`.
 - `public/js/firebase-config.js` (57 lines): `loadFirebaseConfig` `public/js/firebase-config.js:6-16`; `showConfigError` `:18-34`.
 - `public/js/guide-availability-warning.js` (74 lines): `confirmAfternoonBlock` `public/js/guide-availability-warning.js:16-74`; `finish` `:38-45`; `render` `:46-53`; `onKey` `:54-60`.
@@ -180,6 +182,7 @@ main flows, and the Cloud Functions ↔ Apps Script contract in full.
 - `public/js/manager-menu.js` (42 lines): `initMenu` `public/js/manager-menu.js:1-42`.
 - `public/js/manager-unassigned-tours.js` (788 lines): `getBloqueSlots` `public/js/manager-unassigned-tours.js:94-96`; `isGuideAvailableForTour` `:98-112`; `getAvailableGuides` `:114-116`; `hasAssignedInSameBlock` `:118-123`; `sendAgentLog` `:125-134`; `init` `:150-167`; `loadGuides` `:169-180`; `loadUnassignedTours` `:182-275`; `loadGuideCounts` `:277-310`; `getTourMonthKeys` `:312-320`; `getMonthRangeFromKey` `:322-335`; `formatDateLocal` `:337-342`; `loadAvailability` `:344-373`; `renderTours` `:375-459`; `createTourCard` `:461-516`; `refreshTourCardsForDate` `:518-527`; `assignGuide` `:529-695`; `getTourSelectByEventId` `:536-539`; `makeUiError` `:575-579`; `showToast` `:697-778`.
 - `public/js/manager-vendors.js` (626 lines): `updateMonthFilterOptions` `public/js/manager-vendors.js:152-162`; `updateYearFilterOptions` `:164-181`; `setCurrentVendorCostFilters` `:183-197`; `loadVendors` `:203-227`; `createVendorCard` `:229-278`; `handleDragStart` `:281-284`; `handleDragOver` `:286-290`; `handleDrop` `:292-301`; `handleDragEnd` `:303-305`; `reorderVendors` `:307-330`; `showCreateVendorModal` `:333-338`; `closeVendorModal` `:340-343`; `editVendor` `:345-357`; `deactivateVendor` `:359-377`; `closeConfirmModal` `:379-382`; `viewVendorCosts` `:433-446`; `closeCostsModal` `:448-453`; `loadVendorCosts` `:455-474`; `filterCosts` `:476-487`; `renderCosts` `:489-550`; `exportCostsCSV` `:552-586`; `formatDate` `:588-591`; `showToast` `:593-603`; `updateVendorCount` `:617-626`.
+- `public/js/official-invoice-pdf.js` (24 lines): `downloadOfficialInvoice` asks `getOfficialInvoicePdf` for the PDF and saves it.
 - `public/js/retry-utils.js` (142 lines): `classifyError` `public/js/retry-utils.js:20-48`; `refreshAuthToken` `:50-57`; `callOnRetrying` `:59-63`; `getTransportDelay` `:65-69`; `sleep` `:71-75`; `retryTransport` `:77-95`; `retryAuth` `:97-106`; `retryServerPhaseOne` `:108-112`; `withRetry` `:114-140`.
 - `public/js/theme-toggle.js` (74 lines): `initTheme` `public/js/theme-toggle.js:9-16`; `updateIcons` `:19-43`; `toggleTheme` `:46-58`.
 - `public/js/tour-details.js` (1874 lines): `formatDateYMD` `public/js/tour-details.js:226-231`; `sendAgentLog` `:233-242`; `normalizeSlot` `:249-256`; `resolveStartTime` `:258-264`; `extractPaxFromSummary` `:266-278`; `applyPaxToTitle` `:280-286`; `getTourDateTime` `:288-293`; `isNotFoundError` `:295-298`; `validateTourByDateSlot` `:300-309`; `tryRecoverEventForTour` `:311-333`; `init` `:335-385`; `updateUILanguage` `:387-441`; `updateLinkLabel` `:405-416`; `initLanguageToggle` `:443-455`; `handleLogout` `:457-465`; `loadAllTours` `:467-568`; `loadAssignedToursFromFirestore` `:570-598`; `buildTourSelectors` `:600-661`; `buildLabel` `:619-625`; `syncTourSelectors` `:663-680`; `handleMissingEvent` `:682-698`; `navigateTour` `:700-705`; `loadCurrentTour` `:707-849`; `getTourGuestDetails` `:851-898`; `renderVendorCostsForm` `:906-979`; `loadVendorsList` `:981-1013`; `renderVendorAccordion` `:1015-1101`; `toggleVendorCard` `:1103-1144`; `openCard` `:1104-1112`; `closeCard` `:1114-1121`; `updateVendorAmount` `:1146-1148`; `handleVendorPhotoChange` `:1150-1183`; `removeVendorPhoto` `:1185-1197`; `buildVendorCostsErrorFingerprint` `:1199-1212`; `mapVendorCostsErrorToI18nKey` `:1214-1230`; `handleVendorCostsSubmit` `:1236-1579`; `uploadVendorFn` `:1419-1449`; `compressImage` `:1585-1632`; `computeTicketHash` `:1634-1647`; `getMonthFolderName` `:1649-1655`; `handleError` `:1661-1694`; `showLoading` `:1696-1704`; `hideLoading` `:1706-1710`; `showErrorState` `:1712-1717`; `showEmptyState` `:1719-1721`; `showError` `:1723-1742`; `formatDate` `:1744-1751`; `goBack` `:1753-1755`; `showVendorToast` `:1757-1786`; `showResultModal` `:1788-1832`.
@@ -205,7 +208,7 @@ main flows, and the Cloud Functions ↔ Apps Script contract in full.
 - `tests/apps-script-contract-characterization.test.js` (252 lines): `loadProxy` `tests/apps-script-contract-characterization.test.js:6-30`; `loadGuideInvoices` `:32-92`.
 - `tests/bookeo-make.integration.test.js` (94 lines): `loadBookeo` `tests/bookeo-make.integration.test.js:13-31`; `guide` `:34-37`; `shiftChange` `:38-41`.
 - `tests/create-demo-booking.test.js` (83 lines): `loadScript` `tests/create-demo-booking.test.js:5-29`.
-- `tests/demo-inbox.test.js` (45 lines).
+- `tests/demo-inbox.test.js` (54 lines).
 - `tests/demo-simulate.test.js` (21 lines).
 - `tests/deploy-guard.test.js` (64 lines).
 - `tests/e2e/set-password.spec.js` (161 lines): `expectPasswordFormUnavailable` `tests/e2e/set-password.spec.js:8-17`; `openExpiredState` `:19-25`.
@@ -218,7 +221,9 @@ main flows, and the Cloud Functions ↔ Apps Script contract in full.
 - `tests/login.real.test.js` (159 lines): `buildLoginDom` `tests/login.real.test.js:8-17`; `createLoginModule` `:19-55`; `href` `:26-28`; `href` `:29-32`; `submitLoginForm` `:57-66`.
 - `tests/manager-assignment-characterization.test.js` (108 lines): `setup` `tests/manager-assignment-characterization.test.js:6-38`.
 - `tests/manager-guide-invitation.real.test.js` (182 lines): shifts stay marked as not invited until Calendar confirms.
+- `tests/manager-invoices-accounting.real.test.js` (65 lines): the manager sees a failed accounting email and can resend it.
 - `tests/manager-unassigned-tours.real.test.js` (124 lines): `buildManagerDom` `tests/manager-unassigned-tours.real.test.js:3-5`; `createManagerUnassignedModule` `:7-55`.
+- `tests/official-invoice-pdf.test.js` (60 lines): the browser download of an invoice.
 - `tests/retry-utils.test.js` (185 lines).
 - `tests/tour-details.real.test.js` (471 lines): `dataUrlFor` `tests/tour-details.real.test.js:7-9`; `buildTourDetailsDom` `:11-26`; `createCallableMocks` `:28-57`; `createTourDetailsModule` `:59-130`; `createBaseState` `:132-153`; `setFormValues` `:155-158`; `setVendorCards` `:160-162`; `submitVendorCosts` `:164-173`.
 - `tests/tour-guide-group-manager.test.js` (84 lines): `setup` `tests/tour-guide-group-manager.test.js:4-17`.
@@ -315,6 +320,7 @@ below).
   `retryTourGuideGroupCalendar`; guide invoices —
   `manualGenerateGuideInvoices`, `refreshGuideInvoice`,
   `managerApproveInvoice`, `managerRejectInvoice`, `resendAccountingEmail`,
+  `getOfficialInvoicePdf`,
   `guideApproveReport`, `guideRejectReport`, `uploadOfficialInvoice`,
   `managerSendToGuide`; the Apps Script proxy —
   `proxyValidateTour`, `proxyAddGuideToEvent`, `proxyRemoveGuideFromEvent`,
@@ -326,7 +332,8 @@ below).
   These names, and the Apps Script contract below, are part of §7's
   invariants: they do not change.
 - *`demo_inbox` documents*: fields `to`, `subject`, `text`, `html`,
-  `source`, `sendAt`, `createdAt`, written by `sendDemoMail`/
+  `source`, `sendAt`, `createdAt`, and `attachments` (file names only) when the
+  email has any, written by `sendDemoMail`/
   `writeBookingEmails` (`functions/src/demo-mail.js`); read only by the
   manager, through `public/js/demo-inbox.js`.
 - *Apps Script Web App* (`Código.js`): JSON in/out over HTTPS, see the

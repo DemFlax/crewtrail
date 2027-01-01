@@ -152,7 +152,7 @@ A **Simulate booking** button (`#simulate-booking`,
    inbox" below) do not appear in the inbox until their scheduled time, 18
    hours before and 12 hours after the tour — since the booking is always
    for tomorrow at the earliest, neither message is visible yet
-   (`functions/src/demo-mail.js:19-43`, `public/js/demo-inbox.js:44`);
+   (`functions/src/demo-mail.js:21-45`, `public/js/demo-inbox.js:46`);
 4. on failure, shows "Could not create the booking. Try again." in red; if
    the 20-per-hour limit was hit, it shows "Booking limit reached (20 per
    hour). Try again later." instead.
@@ -289,7 +289,7 @@ yellow "Viewing as: `<guide name>`" banner with a **Back to Manager** button
 (`showImpersonationBanner`, `public/js/guide-dashboard.js:50,84-85,151-169`).
 The same `impersonate` parameter follows the manager into
 `tour-details.html`, `my-invoices.html`, and `guide-trades.html`, each
-showing its own matching banner (`public/js/guide-invoices.js:98,173-175`,
+showing its own matching banner (`public/js/guide-invoices.js:98,174-176`,
 `public/js/guide-trades.js:109-110,214-216`).
 
 ### Vendors (`public/manager-vendors.html`)
@@ -326,7 +326,7 @@ before approving (`updateTourField`, `deleteTour`,
 accounting notification (`ensureResendAccountingButton`). While an invoice
 is still in manager review or was rejected, a **Refresh** button
 (`refreshBtn`, `public/manager-invoices.html:384-391`,
-`public/js/manager-invoices.js:101,186,625-630`) re-runs the invoice's cost
+`public/js/manager-invoices.js:101,190,628-633`) re-runs the invoice's cost
 computation and shows "No new data found" if nothing changed; a **Send to
 Guide for Approval** button (`sendToGuideBtn`,
 `public/manager-invoices.html:396-399`) sends the edited tour list back to
@@ -353,17 +353,17 @@ notifications, availability and second-turn alerts — is listed here instead
 - *ready* — one row per message, newest first, showing the recipient, the
   subject, and the date; clicking a row expands it to show the body. While
   it stays open, the list repaints itself every 30 seconds
-  (`public/js/demo-inbox.js:108`), which is how a message becomes visible
+  (`public/js/demo-inbox.js:111`), which is how a message becomes visible
   the moment its `sendAt` time arrives without reloading the page.
 
 Only messages whose `sendAt` is at or before the current time are shown
-(`public/js/demo-inbox.js:44`): a booking's two guest messages are not
+(`public/js/demo-inbox.js:46`): a booking's two guest messages are not
 "confirmations" — they are written with `sendAt` 18 hours before and 12
-hours after the tour starts (`functions/src/demo-mail.js:19-43`), so they
+hours after the tour starts (`functions/src/demo-mail.js:21-45`), so they
 stay hidden until then rather than appearing at the moment the booking is
 created. In Spanish: "Cargando mensajes…", "Aún no hay mensajes. Los correos
 que envía la demo aparecen aquí." and "No se ha podido cargar la bandeja.
-Recarga la página para intentarlo de nuevo." (`public/js/demo-inbox.js:8-10`).
+Recarga la página para intentarlo de nuevo." (`public/js/demo-inbox.js:9-12`).
 
 #### Email subjects
 
@@ -372,8 +372,8 @@ the two guest messages, and when, is in the previous paragraph.
 
 | Subject | When it is written |
 |---|---|
-| `Tomorrow's tour in <city> - <brand>` | A booking's "before the tour" guest message (`functions/src/demo-mail.js:40`). |
-| `Hope you had a great time yesterday` | A booking's "after the tour" guest message (`functions/src/demo-mail.js:41`). |
+| `Tomorrow's tour in <city> - <brand>` | A booking's "before the tour" guest message (`functions/src/demo-mail.js:42`). |
+| `Hope you had a great time yesterday` | A booking's "after the tour" guest message (`functions/src/demo-mail.js:43`). |
 | `Reset your <brand> password` | A password-reset link, from "Forgot password" or a guide invitation (`functions/src/demo-auth.js:71`). |
 | `Invitation - <brand>` | A new guide's invitation to set a password (`functions/src/guides-auth.js:58`). |
 | `⚠️ Error creating guide - <email>` | Sent to the manager when creating a guide account fails partway through (`functions/src/guides-auth.js:256`). |

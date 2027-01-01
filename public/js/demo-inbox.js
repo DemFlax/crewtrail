@@ -2,11 +2,13 @@ const COPY = {
   en: {
     loading: 'Loading messages…',
     empty: 'No messages yet. Emails sent by the demo appear here.',
+    attachments: 'Attached',
     error: 'Could not load the inbox. Reload the page to try again.'
   },
   es: {
     loading: 'Cargando mensajes…',
     empty: 'Aún no hay mensajes. Los correos que envía la demo aparecen aquí.',
+    attachments: 'Adjunto',
     error: 'No se ha podido cargar la bandeja. Recarga la página para intentarlo de nuevo.'
   }
 };
@@ -72,6 +74,7 @@ export function renderInbox(container, state, messages = [], lang = 'en') {
     body.className = 'inbox-body';
     body.hidden = true;
     body.textContent = message.text || (message.html ? new DOMParser().parseFromString(message.html, 'text/html').body.textContent : '');
+    if (message.attachments?.length) body.textContent += `\n${copy.attachments}: ${message.attachments.join(', ')}`;
     row.append(summary, body);
     row.addEventListener('click', () => {
       body.hidden = !body.hidden;

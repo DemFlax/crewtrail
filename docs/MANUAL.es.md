@@ -156,8 +156,8 @@ Un botón **Simulate booking** (`#simulate-booking`,
    cliente (ver "Bandeja de la demo" más abajo) no aparecen en la bandeja
    hasta su hora programada, 18 horas antes y 12 horas después del tour —
    como la reserva es como mínimo para mañana, ninguno de los dos se ve
-   todavía (`functions/src/demo-mail.js:19-43`,
-   `public/js/demo-inbox.js:44`);
+   todavía (`functions/src/demo-mail.js:21-45`,
+   `public/js/demo-inbox.js:46`);
 4. si falla, aparece "Could not create the booking. Try again." en rojo;
    si lo que falló fue el límite de 20 por hora, aparece en su lugar
    "Booking limit reached (20 per hour). Try again later.".
@@ -304,7 +304,7 @@ como: `<nombre del guía>`" con un botón **Volver al Manager**
 El mismo parámetro `impersonate` sigue al manager a `tour-details.html`,
 `my-invoices.html` y `guide-trades.html`, cada una con su propio aviso
 equivalente ("Viendo facturas de:", "Viendo intercambios de:")
-(`public/js/guide-invoices.js:98,173-175`,
+(`public/js/guide-invoices.js:98,174-176`,
 `public/js/guide-trades.js:109-110,214-216`).
 
 ### Vendors (`public/manager-vendors.html`)
@@ -343,7 +343,7 @@ factura con o sin PDF subido (`approveCurrentInvoice`,
 (`ensureResendAccountingButton`). Mientras una factura sigue en revisión del
 manager o fue rechazada, un botón **Actualizar** (`refreshBtn`,
 `public/manager-invoices.html:384-391`,
-`public/js/manager-invoices.js:101,186,625-630`) vuelve a calcular los
+`public/js/manager-invoices.js:101,190,628-633`) vuelve a calcular los
 costes de la factura y muestra "No se encontraron nuevos datos" si no hubo
 cambios; un botón **Enviar a Guía para Aprobación** (`sendToGuideBtn`,
 `public/manager-invoices.html:396-399`) manda la lista de tours editada de
@@ -372,19 +372,19 @@ cuatro estados:
 - *con datos* — una fila por mensaje, del más nuevo al más antiguo, con el
   destinatario, el asunto y la fecha; al pulsar una fila se expande y
   muestra el cuerpo. Mientras se queda abierta, la lista se vuelve a pintar
-  cada 30 segundos (`public/js/demo-inbox.js:108`), que es como un mensaje
+  cada 30 segundos (`public/js/demo-inbox.js:111`), que es como un mensaje
   se hace visible en cuanto llega su hora de `sendAt`, sin recargar la
   página.
 
 Solo se muestran los mensajes cuyo `sendAt` es anterior o igual a ahora
-(`public/js/demo-inbox.js:44`): los dos mensajes al cliente de una reserva
+(`public/js/demo-inbox.js:46`): los dos mensajes al cliente de una reserva
 no son "confirmaciones" — se escriben con `sendAt` 18 horas antes y 12
-horas después de que empiece el tour (`functions/src/demo-mail.js:19-43`),
+horas después de que empiece el tour (`functions/src/demo-mail.js:21-45`),
 así que quedan ocultos hasta entonces en vez de aparecer en el momento en
 que se crea la reserva. En español: "Cargando mensajes…", "Aún no hay
 mensajes. Los correos que envía la demo aparecen aquí." y "No se ha podido
 cargar la bandeja. Recarga la página para intentarlo de nuevo."
-(`public/js/demo-inbox.js:8-10`).
+(`public/js/demo-inbox.js:9-12`).
 
 #### Asuntos de los correos
 
@@ -394,8 +394,8 @@ párrafo anterior.
 
 | Asunto | Cuándo se escribe |
 |---|---|
-| `Tomorrow's tour in <ciudad> - <marca>` | El mensaje "antes del tour" de una reserva (`functions/src/demo-mail.js:40`). |
-| `Hope you had a great time yesterday` | El mensaje "después del tour" de una reserva (`functions/src/demo-mail.js:41`). |
+| `Tomorrow's tour in <ciudad> - <marca>` | El mensaje "antes del tour" de una reserva (`functions/src/demo-mail.js:42`). |
+| `Hope you had a great time yesterday` | El mensaje "después del tour" de una reserva (`functions/src/demo-mail.js:43`). |
 | `Reset your <marca> password` | Un enlace de recuperación de contraseña, desde "Recuperar contraseña" o una invitación de guía (`functions/src/demo-auth.js:71`). |
 | `Invitation - <marca>` | La invitación de un guía nuevo para fijar su contraseña (`functions/src/guides-auth.js:58`). |
 | `⚠️ Error creating guide - <email>` | Se envía al manager cuando crear una cuenta de guía falla a mitad de camino (`functions/src/guides-auth.js:256`). |
@@ -484,10 +484,10 @@ Tres secciones para el guía que ha iniciado sesión — "Reportes Pendientes
 de Revisión", "Esperando Subir Factura" e "Historial de Facturas" —
 sustituyen a los títulos estáticos "Reports Pending Review"/"Waiting for
 Invoice Upload"/"Invoice History" de la propia página al cargar
-(`public/my-invoices.html:151-173`, `public/js/guide-invoices.js:27-29`);
+(`public/my-invoices.html:151-173`, `public/js/guide-invoices.js:29-31`);
 sus estados vacíos dicen "No tienes reportes pendientes", "No tienes
 facturas pendientes de subir" y "No hay historial de facturas"
-(`public/js/guide-invoices.js:30-32`). Una factura se genera
+(`public/js/guide-invoices.js:32-34`). Una factura se genera
 automáticamente el día 1 del mes a partir de los costes de proveedores que
 el guía registró el mes anterior (ver "Day-1 guide invoices" en
 `docs/ARCHITECTURE.md`). Un botón **Ver Detalle** abre una ventana con los

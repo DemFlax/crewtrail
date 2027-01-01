@@ -43,3 +43,12 @@ test('the manager menu shows one translated inbox link', () => {
   window.dispatchEvent(new CustomEvent('languagechange', { detail: { lang: 'es' } }));
   expect(document.querySelector('nav a').textContent).toBe('Bandeja de la demo');
 });
+
+test('names the files attached to a message', () => {
+  const container = document.createElement('div');
+  const sendAt = new Date(Date.now() - 1000);
+  renderInbox(container, 'ready', [
+    { to: 'a@example.com', subject: 'Invoice', html: '<p>Hello</p>', attachments: ['invoice.pdf'], sendAt }
+  ], 'en');
+  expect(container.querySelector('.inbox-body').textContent).toBe('Hello\nAttached: invoice.pdf');
+});
