@@ -104,6 +104,7 @@ const i18n = {
       'Esta acción aprueba la factura sin firma del guía ni PDF. Escribe APROBAR para continuar.',
     approveWithoutInvoiceSuccess: 'Factura aprobada directamente',
     approvingWithoutInvoice: 'Aprobando directamente...',
+    approvedAccountingFailed: 'Factura aprobada, pero no se pudo enviar a contabilidad. Ábrela y pulsa «Reenviar a contabilidad».',
     resendAccountingBtn: 'Reenviar a contabilidad',
     resendAccountingConfirm: 'Reenviar el email a contabilidad con el PDF adjunto. ¿Continuar?',
     resendAccountingSuccess: 'Email a contabilidad reenviado correctamente',
@@ -192,6 +193,7 @@ const i18n = {
       'This action approves the invoice without guide signoff or PDF. Type APROBAR to continue.',
     approveWithoutInvoiceSuccess: 'Invoice approved directly',
     approvingWithoutInvoice: 'Approving directly...',
+    approvedAccountingFailed: 'Invoice approved, but it could not be sent to accounting. Open it and press "Resend to accounting".',
     resendAccountingBtn: 'Resend to accounting',
     resendAccountingConfirm: 'Resend the email to accounting with the PDF attached. Continue?',
     resendAccountingSuccess: 'Accounting email resent successfully',
@@ -263,7 +265,8 @@ function ensureResendAccountingButton() {
     return btn;
   }
 
-  const buttonsRow = document.getElementById('approve-invoice-btn')?.parentElement;
+  // En la fila de acciones: la sección de verificación está oculta en las facturas aprobadas.
+  const buttonsRow = document.getElementById('save-btn')?.parentElement;
   if (!buttonsRow) {
     return null;
   }
@@ -308,11 +311,15 @@ async function approveCurrentInvoice({
   try {
     const managerApproveInvoice = httpsCallable(functions, 'managerApproveInvoice');
 
-    await managerApproveInvoice({
+    const { data } = await managerApproveInvoice({
       invoiceId: currentInvoice.id
     });
 
-    showToast(successToast, 'success');
+    if (data?.accountingEmailSent === false) {
+      showToast(t('approvedAccountingFailed'), 'error');
+    } else {
+      showToast(successToast, 'success');
+    }
     document.getElementById('edit-modal').classList.add('hidden');
     currentInvoice = null;
   } catch (error) {
