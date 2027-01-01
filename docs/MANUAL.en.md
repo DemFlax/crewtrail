@@ -476,8 +476,9 @@ not match the report" otherwise) and then shows "Invoice uploaded
 successfully"; rejecting asks for a reason and shows "Report rejected
 successfully". An approved invoice can show "⚠️ Invoice deleted from Drive"
 when the demo has no real PDF for it (seeded invoices only — see "Customizing
-the brand and the demo data" below) instead of an active **View Invoice in
-Drive** link.
+the brand and the demo data" below) instead of an active **Download invoice
+(PDF)** button. Invoice PDFs are private: only their guide and the manager can
+download them.
 
 ## Customizing the brand and the demo data
 

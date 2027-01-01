@@ -130,7 +130,8 @@ service cloud.firestore {
       allow create, delete: if false;
 
       // Actualización:
-      // - Guía: solo su propia factura y solo campos relacionados con su flujo
+      // - Guía: solo su propia factura y solo campos relacionados con su flujo.
+      //   Nunca officialInvoice*: el servidor abre ese archivo con la cuenta de Google de la app
       // - Manager: puede actualizar cualquier campo necesario (tours, salarios, etc.)
       allow update: if
         (
@@ -143,9 +144,6 @@ service cloud.firestore {
               'uploadDeadline',
               'rejectionComments',
               'rejectedAt',
-              'officialInvoicePdfUrl',
-              'officialInvoiceNumber',
-              'officialInvoiceUploadedAt',
               'updatedAt'
             ])
         )

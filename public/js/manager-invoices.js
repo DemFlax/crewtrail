@@ -17,6 +17,7 @@ import {
 } from 'firebase/firestore';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { getFunctions, httpsCallable } from 'firebase/functions';
+import { downloadOfficialInvoice } from './official-invoice-pdf.js';
 
 // Dark mode
 const darkModeToggle = document.getElementById('dark-mode-toggle');
@@ -91,7 +92,8 @@ const i18n = {
     verificationTitle: 'Verificación de Factura Pendiente',
     reportTotalLabel: 'Total del reporte:',
     invoicePdfLabel: 'Factura PDF:',
-    viewPdf: '📄 Ver PDF en Google Drive',
+    viewPdf: '📄 Descargar PDF',
+    downloadingPdf: 'Descargando factura...',
     rejectionRequired: 'Motivo del rechazo (obligatorio)',
     rejectionPlaceholder: 'Ej: El total del PDF (325.00€) no coincide con el reporte (320.00€)',
     rejectBtn: 'Rechazar Factura',
@@ -178,7 +180,8 @@ const i18n = {
     verificationTitle: 'Invoice Verification Pending',
     reportTotalLabel: 'Report total:',
     invoicePdfLabel: 'Invoice PDF:',
-    viewPdf: '📄 View PDF on Google Drive',
+    viewPdf: '📄 Download PDF',
+    downloadingPdf: 'Downloading invoice...',
     rejectionRequired: 'Rejection reason (required)',
     rejectionPlaceholder: 'e.g. PDF total (325.00€) does not match report (320.00€)',
     rejectBtn: 'Reject Invoice',
@@ -578,15 +581,8 @@ window.openEditModal = async function (invoiceId) {
     // Mostrar total
     document.getElementById('verification-total').textContent = `${invoice.totalSalary.toFixed(2)}€`;
 
-    // Enlace al PDF en Drive
-    const pdfLink = document.getElementById('verification-pdf-link');
-    if (invoice.officialInvoicePdfUrl) {
-      const driveUrl = `https://drive.google.com/file/d/${invoice.officialInvoicePdfUrl}/view`;
-      pdfLink.href = driveUrl;
-      pdfLink.style.display = 'inline';
-    } else {
-      pdfLink.style.display = 'none';
-    }
+    const pdfButton = document.getElementById('verification-pdf-link');
+    pdfButton.style.display = invoice.officialInvoicePdfUrl ? 'inline' : 'none';
 
     // Ocultar tabla de tours y botones de edición
     const toursContainer = document.getElementById('tours-table-container');
@@ -938,6 +934,22 @@ function initGenerateInvoicesButton() {
 // ==========================================
 // Aprobar Factura (Manager Verification)
 // ==========================================
+document.getElementById('verification-pdf-link').addEventListener('click', async (event) => {
+  if (!currentInvoice) return;
+
+  const pdfButton = event.currentTarget;
+  pdfButton.disabled = true;
+  showToast(t('downloadingPdf'), 'info');
+  try {
+    await downloadOfficialInvoice(currentInvoice.id);
+  } catch (error) {
+    console.error('Error downloading invoice:', error);
+    showToast(t('toastError') + ': ' + error.message, 'error');
+  } finally {
+    pdfButton.disabled = false;
+  }
+});
+
 document.getElementById('approve-invoice-btn').addEventListener('click', async () => {
   await approveCurrentInvoice({
     button: document.getElementById('approve-invoice-btn'),

@@ -128,6 +128,7 @@ exports.managerSendToGuide = guideInvoices.managerSendToGuide;
 exports.guideApproveReport = guideInvoices.guideApproveReport;
 exports.guideRejectReport = guideInvoices.guideRejectReport;
 exports.uploadOfficialInvoice = guideInvoices.uploadOfficialInvoice;
+exports.getOfficialInvoicePdf = guideInvoices.getOfficialInvoicePdf;
 exports.checkUploadDeadlines = cronVendorChecks.checkUploadDeadlines;
 exports.manualGenerateGuideInvoices = guideInvoices.manualGenerateGuideInvoices;
 exports.refreshGuideInvoice = guideInvoices.refreshGuideInvoice;

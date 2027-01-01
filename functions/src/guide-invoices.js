@@ -86,6 +86,7 @@ async function downloadFromGoogleDrive(fileId) {
 
   const result = response.data;
   if (result.error) throw new Error(result.message || 'Drive download failed');
+  if (!result.base64) throw new Error('Apps Script did not return the file');
   return result;
 }
 
@@ -985,6 +986,57 @@ exports.uploadOfficialInvoice = onCall({
     }
 
     throw new HttpsError('internal', 'Error al subir factura');
+  }
+});
+
+// Las facturas son privadas en Drive: guías y manager las reciben a través de esta función.
+exports.getOfficialInvoicePdf = onCall({
+  secrets: [appsScriptUrl, appsScriptKey]
+}, async (request) => {
+  const { data, auth } = request;
+
+  if (!auth) {
+    throw new HttpsError('unauthenticated', 'Debe iniciar sesión');
+  }
+
+  const { role, guideId } = auth.token;
+  const isManager = role === 'manager';
+  const isGuide = role === 'guide' && Boolean(guideId);
+  if (!isManager && !isGuide) {
+    throw new HttpsError('permission-denied', 'No autorizado');
+  }
+
+  if (typeof data.invoiceId !== 'string' || !data.invoiceId) {
+    throw new HttpsError('invalid-argument', 'invoiceId requerido');
+  }
+
+  const invoiceSnap = await getFirestore().collection('guide_invoices').doc(data.invoiceId).get();
+  if (!invoiceSnap.exists) {
+    throw new HttpsError('not-found', 'Factura no encontrada');
+  }
+
+  const invoice = invoiceSnap.data();
+  if (!isManager && invoice.guideId !== guideId) {
+    throw new HttpsError('permission-denied', 'No autorizado');
+  }
+
+  const fileId = extractDriveFileId(
+    invoice.officialInvoicePdfUrl || invoice.invoiceFileUrl || invoice.pdfDriveId
+  );
+  if (!fileId) {
+    throw new HttpsError('not-found', 'No hay PDF asociado a la factura');
+  }
+
+  try {
+    const { base64, fileName } = await downloadFromGoogleDrive(fileId);
+    return { base64, fileName };
+  } catch (error) {
+    logger.error('No se pudo descargar el PDF de la factura', {
+      invoiceId: data.invoiceId,
+      fileId,
+      error: error.message
+    });
+    throw new HttpsError('internal', 'No se pudo descargar la factura');
   }
 });
 

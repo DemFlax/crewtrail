@@ -503,8 +503,9 @@ muestra "Factura subida correctamente"; rechazar pide un motivo y muestra
 "Reporte rechazado correctamente". Una factura aprobada puede mostrar
 "⚠️ Factura eliminada de Drive" cuando la demo no tiene un PDF real para
 esa factura (solo en las facturas de la semilla — ver "Personalizar la
-marca y los datos de la demo" más abajo) en vez de un enlace activo **Ver
-Factura en Drive**.
+marca y los datos de la demo" más abajo) en vez de un botón activo
+**Descargar factura (PDF)**. Los PDF son privados: solo los descargan el guía de
+la factura y el manager.
 
 ## Personalizar la marca y los datos de la demo
 

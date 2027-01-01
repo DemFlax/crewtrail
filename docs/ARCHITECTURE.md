@@ -201,7 +201,10 @@ with an `apiKey` parameter checked against the `API_KEY` script property.
 - `uploadVendorTickets` — legacy, multi-ticket version of the same upload,
   kept for compatibility.
 - `uploadGuideInvoice`, `deleteGuideInvoice`, `downloadGuideInvoice`,
-  `uploadInvoice` — guide invoice PDF storage in Drive.
+  `uploadInvoice` — guide invoice PDF storage in Drive. The files
+  are private: guides and the manager get them through the
+  `getOfficialInvoicePdf` callable, and `downloadGuideInvoice` only returns
+  files inside the invoices folder.
 - `checkEventsStatus` — same as the `doGet` endpoint, reachable by POST too.
 - `resetDemoCalendar` (as `action` or `endpoint`) — same handler as the
   `doGet` endpoint above, reachable by POST too, but not the path the
