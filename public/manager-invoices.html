@@ -322,6 +322,15 @@
                     <p id="guide-comments" class="text-sm text-gray-700 dark:text-gray-300"></p>
                 </div>
 
+                <!-- Factura en PDF (si el guía la ha subido) -->
+                <p id="invoice-pdf-section" class="hidden mb-6 text-sm text-gray-700 dark:text-gray-300">
+                    <strong data-i18n-invoices="invoicePdfLabel">Invoice PDF:</strong>
+                    <button type="button" id="verification-pdf-link"
+                        class="ml-2 text-blue-600 dark:text-blue-400 hover:underline font-semibold">
+                        <span data-i18n-invoices="viewPdf">📄 Download PDF</span>
+                    </button>
+                </p>
+
                 <!-- Sección Aprobación Manager (si PENDING_MANAGER_VERIFICATION) -->
                 <div id="manager-verification-section" class="hidden mb-6">
                     <div
@@ -339,13 +348,6 @@
                                 <span id="verification-total"
                                     class="text-lg font-bold text-sky-600 dark:text-sky-400"></span>
                             </p>
-                            <p class="text-sm text-gray-700 dark:text-gray-300">
-                                <strong data-i18n-invoices="invoicePdfLabel">Invoice PDF:</strong>
-                                <button type="button" id="verification-pdf-link"
-                                    class="ml-2 text-blue-600 dark:text-blue-400 hover:underline font-semibold">
-                                    <span data-i18n-invoices="viewPdf">📄 Download PDF</span>
-                                </button>
-                            </p>
                         </div>
                         <!-- Campo de rechazo (oculto inicialmente) -->
                         <div id="rejection-field" class="hidden mb-4">
@@ -358,7 +360,7 @@
                                 class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg px-3 py-2 text-sm">
       </textarea>
                         </div>
-                        <div class="flex gap-3">
+                        <div class="flex flex-wrap gap-3">
                             <button id="reject-invoice-btn"
                                 class="flex-1 bg-red-600 hover:bg-red-700 text-white px-4 py-3 rounded-lg font-semibold transition flex items-center justify-center gap-2">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -342,14 +342,14 @@ factura con o sin PDF subido (`approveCurrentInvoice`,
 `ensureApproveWithoutInvoiceButton`), o reenviar el aviso a contabilidad
 (`ensureResendAccountingButton`). Mientras una factura sigue en revisión del
 manager o fue rechazada, un botón **Actualizar** (`refreshBtn`,
-`public/manager-invoices.html:384-391`,
+`public/manager-invoices.html:386-393`,
 `public/js/manager-invoices.js:101,190,628-633`) vuelve a calcular los
 costes de la factura y muestra "No se encontraron nuevos datos" si no hubo
 cambios; un botón **Enviar a Guía para Aprobación** (`sendToGuideBtn`,
-`public/manager-invoices.html:396-399`) manda la lista de tours editada de
+`public/manager-invoices.html:398-401`) manda la lista de tours editada de
 vuelta al guía para su aprobación ("Reporte enviado al guía
 correctamente"); un botón **Rechazar Factura** (`rejectBtn`,
-`public/manager-invoices.html:362-369`) pide un motivo de rechazo y
+`public/manager-invoices.html:364-371`) pide un motivo de rechazo y
 muestra "✓ Factura rechazada. El guía recibirá un email." Un botón
 **Generar reportes mes anterior** (`generatePrevMonthBtn`,
 `public/js/manager-invoices.js:81`, `public/js/manager-invoices.js:170`)
