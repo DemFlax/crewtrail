@@ -291,6 +291,24 @@ describe('guide_invoices', () => {
       await assertFails(updateDoc(doc(guideCtx('guide1').firestore(), path), { [field]: 'another-file' }));
     }
   );
+
+  // Approving, rejecting and uploading go through Cloud Functions, which check each step.
+  it.each([
+    ['approving it', { status: 'APPROVED' }],
+    ['skipping the report review', { status: 'PENDING_MANAGER_VERIFICATION' }],
+    ['extending the upload deadline', { uploadDeadline: new Date('2030-01-01') }],
+    ['rewriting the rejection comments', { rejectionComments: 'none' }],
+    ['touching the update date', { updatedAt: new Date() }]
+  ])('BLOCKS a guide from changing their own invoice: %s', async (_name, change) => {
+    await assertFails(updateDoc(doc(guideCtx('guide1').firestore(), path), change));
+  });
+
+  it('allows the manager to edit an invoice under review, but not an approved one', async () => {
+    await seed(path, { guideId: 'guide1', status: 'MANAGER_REVIEW' });
+    await assertSucceeds(updateDoc(doc(managerCtx().firestore(), path), { totalSalary: 100 }));
+    await seed(path, { guideId: 'guide1', status: 'APPROVED' });
+    await assertFails(updateDoc(doc(managerCtx().firestore(), path), { totalSalary: 200 }));
+  });
 });
 
 // ========== TRADE OFFERS ==========
