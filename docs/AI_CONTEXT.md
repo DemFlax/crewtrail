@@ -212,7 +212,7 @@ main flows, and the Cloud Functions ↔ Apps Script contract in full.
 - `tests/demo-simulate.test.js` (21 lines).
 - `tests/deploy-guard.test.js` (64 lines).
 - `tests/e2e/set-password.spec.js` (161 lines): `expectPasswordFormUnavailable` `tests/e2e/set-password.spec.js:8-17`; `openExpiredState` `:19-25`.
-- `tests/firestore-rules.test.js` (437 lines): `seed` `tests/firestore-rules.test.js:68-72`; `cost` `:76-83`.
+- `tests/firestore-rules.test.js` (483 lines): `seed` `tests/firestore-rules.test.js:68-72`; `cost` `:76-83`.
 - `tests/guide-availability-warning.test.js` (76 lines).
 - `tests/guide-availability.integration.test.js` (197 lines): `request` `tests/guide-availability.integration.test.js:12-15`; `guide` `:16-20`; `opportunity` `:21-24`; `states` `:25-28`; `confirmedClosure` `:150-157`.
 - `tests/guide-dashboard.real.test.js` (194 lines): `buildDashboardDom` `tests/guide-dashboard.real.test.js:3-25`; `createGuideDashboardModule` `:27-91`.

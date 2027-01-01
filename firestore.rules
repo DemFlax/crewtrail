@@ -118,7 +118,7 @@ service cloud.firestore {
     
        // ==========================================
     // GUIDE_INVOICES COLLECTION
-    // Manager edita todo; guía solo ciertos campos de su propia factura
+    // Manager edita todo; guía solo lee la suya
     // ==========================================
 
     match /guide_invoices/{invoiceId} {
@@ -129,33 +129,15 @@ service cloud.firestore {
       // La creación/borrado de reportes la hace SOLO backend (Cloud Functions)
       allow create, delete: if false;
 
-      // Actualización:
-      // - Guía: solo su propia factura y solo campos relacionados con su flujo.
-      //   Nunca officialInvoice*: el servidor abre ese archivo con la cuenta de Google de la app
-      // - Manager: puede actualizar cualquier campo necesario (tours, salarios, etc.)
+      // Actualización: solo el manager, y solo mientras la factura no esté aprobada ni pendiente de subir.
+      // El guía aprueba, rechaza y sube su factura a través de Cloud Functions, nunca escribiendo aquí
       allow update: if
+        isManager() &&
         (
-          isGuide() &&
-          resource.data.guideId == request.auth.token.guideId &&
-          request.resource.data.diff(resource.data).affectedKeys()
-            .hasOnly([
-              'status',
-              'guideApprovedReportAt',
-              'uploadDeadline',
-              'rejectionComments',
-              'rejectedAt',
-              'updatedAt'
-            ])
-        )
-        ||
-        (
-          isManager() &&
-          (
-            resource.data.status == 'MANAGER_REVIEW' ||
-            resource.data.status == 'REJECTED' ||
-            resource.data.status == 'PENDING_GUIDE_APPROVAL' ||
-            resource.data.status == 'PENDING_MANAGER_VERIFICATION'
-          )
+          resource.data.status == 'MANAGER_REVIEW' ||
+          resource.data.status == 'REJECTED' ||
+          resource.data.status == 'PENDING_GUIDE_APPROVAL' ||
+          resource.data.status == 'PENDING_MANAGER_VERIFICATION'
         );
     }
 
