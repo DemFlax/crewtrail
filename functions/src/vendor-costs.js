@@ -204,9 +204,9 @@ async function calculateSalary(numPax) {
 exports.calculateSalary = calculateSalary;
 
 // Demo inbox adapter for the existing notification flows.
-async function sendEmail({ to, subject, text = '', html = '', source = 'functions' }, db) {
+async function sendEmail({ to, subject, text = '', html = '', source = 'functions', attachments = [] }, db) {
   try {
-    await sendDemoMail(db || getFirestore(), { to, subject, text, html, source });
+    await sendDemoMail(db || getFirestore(), { to, subject, text, html, source, attachments });
     return true;
   } catch (error) {
     logger.error('Could not write demo inbox message', { to, subject, error: error.message });

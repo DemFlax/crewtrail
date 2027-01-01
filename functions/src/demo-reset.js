@@ -385,7 +385,7 @@ function buildDemoState(seed, today) {
       invoice.officialInvoiceNumber = `DEMO-${guide.id}-${month}`;
       invoice.officialInvoiceUploadedAt = madridInstant(`${month}-01`, '00:00');
       // No hay un PDF real en Drive para la demo: la pagina de facturas ya
-      // sabe mostrar este caso (public/js/guide-invoices.js:565-578) como un
+      // sabe mostrar este caso (renderPdfButton, public/js/guide-invoices.js) como un
       // aviso, en vez de un enlace "Download PDF" activo que llevaria a un
       // error de Google Drive al no existir ese fichero.
       invoice.pdfDeleted = true;

@@ -75,7 +75,8 @@ Admin SDK, which bypasses these rules entirely.
   Functions-only writes.
 - **`demo_inbox/{messageId}`** — every message the demo would otherwise
   email out (`to`, `subject`, `text`, `html`, `source`, `sendAt`,
-  `createdAt`). Manager-readable only; written only by Cloud Functions
+  `createdAt`, and `attachments` with the file names when it has any).
+  Manager-readable only; written only by Cloud Functions
   (`functions/src/demo-mail.js`).
 - **`demo_meta/{metaId}`** — demo bookkeeping docs, manager-readable only,
   Cloud Functions-only writes: `demo_meta/reset` (nightly reset lock:
@@ -202,7 +203,10 @@ with an `apiKey` parameter checked against the `API_KEY` script property.
 - `uploadVendorTickets` — legacy, multi-ticket version of the same upload,
   kept for compatibility.
 - `uploadGuideInvoice`, `deleteGuideInvoice`, `downloadGuideInvoice`,
-  `uploadInvoice` — guide invoice PDF storage in Drive.
+  `uploadInvoice` — guide invoice PDF storage in Drive. The files
+  are private: guides and the manager get them through the
+  `getOfficialInvoicePdf` callable, and `downloadGuideInvoice` only returns
+  files inside the invoices folder.
 - `checkEventsStatus` — same as the `doGet` endpoint, reachable by POST too.
 - `resetDemoCalendar` (as `action` or `endpoint`) — same handler as the
   `doGet` endpoint above, reachable by POST too, but not the path the

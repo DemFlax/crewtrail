@@ -1,7 +1,7 @@
 'use strict';
 
 /** Store a demo message without contacting an email provider. */
-async function sendDemoMail(db, { to, subject, text = '', html = '', source = 'functions', sendAt } = {}) {
+async function sendDemoMail(db, { to, subject, text = '', html = '', source = 'functions', sendAt, attachments = [] } = {}) {
   const now = new Date();
   const ref = await db.collection('demo_inbox').add({
     to,
@@ -10,7 +10,9 @@ async function sendDemoMail(db, { to, subject, text = '', html = '', source = 'f
     html,
     source,
     sendAt: sendAt === undefined || sendAt === null ? now : sendAt,
-    createdAt: now
+    createdAt: now,
+    // Only the names: a PDF can exceed the 1 MiB limit of a Firestore document.
+    ...(attachments.length > 0 && { attachments: attachments.map(({ filename }) => filename) })
   });
   return ref.id;
 }

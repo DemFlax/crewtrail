@@ -152,7 +152,7 @@ A **Simulate booking** button (`#simulate-booking`,
    inbox" below) do not appear in the inbox until their scheduled time, 18
    hours before and 12 hours after the tour — since the booking is always
    for tomorrow at the earliest, neither message is visible yet
-   (`functions/src/demo-mail.js:19-43`, `public/js/demo-inbox.js:44`);
+   (`functions/src/demo-mail.js:21-45`, `public/js/demo-inbox.js:46`);
 4. on failure, shows "Could not create the booking. Try again." in red; if
    the 20-per-hour limit was hit, it shows "Booking limit reached (20 per
    hour). Try again later." instead.
@@ -289,7 +289,7 @@ yellow "Viewing as: `<guide name>`" banner with a **Back to Manager** button
 (`showImpersonationBanner`, `public/js/guide-dashboard.js:50,84-85,151-169`).
 The same `impersonate` parameter follows the manager into
 `tour-details.html`, `my-invoices.html`, and `guide-trades.html`, each
-showing its own matching banner (`public/js/guide-invoices.js:97,173-175`,
+showing its own matching banner (`public/js/guide-invoices.js:98,174-176`,
 `public/js/guide-trades.js:109-110,214-216`).
 
 ### Vendors (`public/manager-vendors.html`)
@@ -326,7 +326,7 @@ before approving (`updateTourField`, `deleteTour`,
 accounting notification (`ensureResendAccountingButton`). While an invoice
 is still in manager review or was rejected, a **Refresh** button
 (`refreshBtn`, `public/manager-invoices.html:384-391`,
-`public/js/manager-invoices.js:99,186,625-630`) re-runs the invoice's cost
+`public/js/manager-invoices.js:101,190,628-633`) re-runs the invoice's cost
 computation and shows "No new data found" if nothing changed; a **Send to
 Guide for Approval** button (`sendToGuideBtn`,
 `public/manager-invoices.html:396-399`) sends the edited tour list back to
@@ -334,8 +334,8 @@ the guide for approval ("Report sent to guide successfully"); a **Reject
 Invoice** button (`rejectBtn`, `public/manager-invoices.html:362-369`)
 asks for a rejection reason and shows "✓ Invoice rejected. The guide will
 receive an email." A **Generate previous month reports** button
-(`generatePrevMonthBtn`, `public/js/manager-invoices.js:80`,
-`public/js/manager-invoices.js:167`) triggers the same computation the
+(`generatePrevMonthBtn`, `public/js/manager-invoices.js:81`,
+`public/js/manager-invoices.js:170`) triggers the same computation the
 nightly job runs, for the previous month (`initGenerateInvoicesButton`,
 `getPreviousMonthString`), showing "`<count>` report(s) generated for month
 `<month>`." or "No new reports were generated for `<month>`."
@@ -353,17 +353,17 @@ notifications, availability and second-turn alerts — is listed here instead
 - *ready* — one row per message, newest first, showing the recipient, the
   subject, and the date; clicking a row expands it to show the body. While
   it stays open, the list repaints itself every 30 seconds
-  (`public/js/demo-inbox.js:108`), which is how a message becomes visible
+  (`public/js/demo-inbox.js:111`), which is how a message becomes visible
   the moment its `sendAt` time arrives without reloading the page.
 
 Only messages whose `sendAt` is at or before the current time are shown
-(`public/js/demo-inbox.js:44`): a booking's two guest messages are not
+(`public/js/demo-inbox.js:46`): a booking's two guest messages are not
 "confirmations" — they are written with `sendAt` 18 hours before and 12
-hours after the tour starts (`functions/src/demo-mail.js:19-43`), so they
+hours after the tour starts (`functions/src/demo-mail.js:21-45`), so they
 stay hidden until then rather than appearing at the moment the booking is
 created. In Spanish: "Cargando mensajes…", "Aún no hay mensajes. Los correos
 que envía la demo aparecen aquí." and "No se ha podido cargar la bandeja.
-Recarga la página para intentarlo de nuevo." (`public/js/demo-inbox.js:8-10`).
+Recarga la página para intentarlo de nuevo." (`public/js/demo-inbox.js:9-12`).
 
 #### Email subjects
 
@@ -372,8 +372,8 @@ the two guest messages, and when, is in the previous paragraph.
 
 | Subject | When it is written |
 |---|---|
-| `Tomorrow's tour in <city> - <brand>` | A booking's "before the tour" guest message (`functions/src/demo-mail.js:40`). |
-| `Hope you had a great time yesterday` | A booking's "after the tour" guest message (`functions/src/demo-mail.js:41`). |
+| `Tomorrow's tour in <city> - <brand>` | A booking's "before the tour" guest message (`functions/src/demo-mail.js:42`). |
+| `Hope you had a great time yesterday` | A booking's "after the tour" guest message (`functions/src/demo-mail.js:43`). |
 | `Reset your <brand> password` | A password-reset link, from "Forgot password" or a guide invitation (`functions/src/demo-auth.js:71`). |
 | `Invitation - <brand>` | A new guide's invitation to set a password (`functions/src/guides-auth.js:58`). |
 | `⚠️ Error creating guide - <email>` | Sent to the manager when creating a guide account fails partway through (`functions/src/guides-auth.js:256`). |
@@ -385,16 +385,16 @@ the two guest messages, and when, is in the previous paragraph.
 | `⚠️ Missing cost records: <tour> (<date>)` | Reminds a guide they have not logged vendor costs for a past tour (`functions/src/cron-vendor-checks.js:165`). |
 | `ℹ️ Shift generation <month> - No active guides` | The monthly shift generator found no active guides (`functions/src/shifts.js:222`). |
 | `❌ Critical error generating shifts <month>` | The monthly shift generator failed (`functions/src/shifts.js:358`). |
-| `❌ Error generating reports <month>` | The monthly invoice generator failed (`functions/src/guide-invoices.js:165`). |
-| `Report generation summary <month>: <n> created[ with issues]` | Sent to the manager after the monthly invoice generator finishes (`functions/src/guide-invoices.js:381`). |
-| `Service Report <month> - Review required` | A guide's monthly report is ready for the guide to review (`functions/src/guide-invoices.js:646`). |
-| `Report approved - Upload your VERIFACTU invoice` | The guide approved their report and must now upload the PDF (`functions/src/guide-invoices.js:732`). |
-| `Report rejected by guide: <guide>` | Sent to the manager when a guide rejects their report (`functions/src/guide-invoices.js:824`). |
-| `Invoice pending review: <guide> - <month>` | Sent to the manager once a guide uploads their PDF (`functions/src/guide-invoices.js:937`). |
-| `Guide invoice <guide> - <month>` | Sent to accounting when the manager approves an invoice (`functions/src/guide-invoices.js:1078`). |
-| `Invoice <month> approved ✓` | Sent to the guide when their invoice is approved (`functions/src/guide-invoices.js:1106`). |
-| `⚠️ Invoice <month> rejected - Action required` | Sent to the guide when their invoice is rejected (`functions/src/guide-invoices.js:1226`). |
-| `[Resend] Guide invoice <guide> - <month>` | The manager resends the accounting notification (`functions/src/guide-invoices.js:1322`). |
+| `❌ Error generating reports <month>` | The monthly invoice generator failed (`functions/src/guide-invoices.js:166`). |
+| `Report generation summary <month>: <n> created[ with issues]` | Sent to the manager after the monthly invoice generator finishes (`functions/src/guide-invoices.js:382`). |
+| `Service Report <month> - Review required` | A guide's monthly report is ready for the guide to review (`functions/src/guide-invoices.js:647`). |
+| `Report approved - Upload your VERIFACTU invoice` | The guide approved their report and must now upload the PDF (`functions/src/guide-invoices.js:733`). |
+| `Report rejected by guide: <guide>` | Sent to the manager when a guide rejects their report (`functions/src/guide-invoices.js:825`). |
+| `Invoice pending review: <guide> - <month>` | Sent to the manager once a guide uploads their PDF (`functions/src/guide-invoices.js:938`). |
+| `Guide invoice <guide> - <month>` | Sent to accounting when the manager approves an invoice (`functions/src/guide-invoices.js:1121`). |
+| `Invoice <month> approved ✓` | Sent to the guide when their invoice is approved (`functions/src/guide-invoices.js:1149`). |
+| `⚠️ Invoice <month> rejected - Action required` | Sent to the guide when their invoice is rejected (`functions/src/guide-invoices.js:1269`). |
+| `[Resend] Guide invoice <guide> - <month>` | The manager resends the accounting notification (`functions/src/guide-invoices.js:1363`). |
 
 ## Guide screens
 
@@ -459,14 +459,14 @@ Three sections for the signed-in guide — "Reports Pending Review", "Waiting
 to Upload Invoice", and "Invoice History" — replace the page's own static
 "Reports Pending Review"/"Waiting for Invoice Upload"/"Invoice History"
 headings on load (`public/my-invoices.html:151-173`,
-`public/js/guide-invoices.js:104-106`); their empty states read "No pending
+`public/js/guide-invoices.js:105-107`); their empty states read "No pending
 reports", "No invoices pending upload", and "No invoice history"
-(`public/js/guide-invoices.js:107-109`). An invoice is generated
+(`public/js/guide-invoices.js:108-110`). An invoice is generated
 automatically on day 1 of the month from the guide's logged vendor costs for
 the previous month (see "Day-1 guide invoices" in `docs/ARCHITECTURE.md`). A
 **View Details** button opens a modal with the guide's information, a table
 of that month's tours, and the total excluding VAT (`openInvoiceModal`,
-`public/js/guide-invoices.js:475-617`). While the report is pending the
+`public/js/guide-invoices.js:452-549`). While the report is pending the
 guide's review it shows **Approve Report** and **Reject Report** buttons;
 approving shows "Report approved. Now upload your official invoice." and
 moves it into "Waiting to Upload Invoice", where an **Upload Official
@@ -476,8 +476,9 @@ not match the report" otherwise) and then shows "Invoice uploaded
 successfully"; rejecting asks for a reason and shows "Report rejected
 successfully". An approved invoice can show "⚠️ Invoice deleted from Drive"
 when the demo has no real PDF for it (seeded invoices only — see "Customizing
-the brand and the demo data" below) instead of an active **View Invoice in
-Drive** link.
+the brand and the demo data" below) instead of an active **Download invoice
+(PDF)** button. Invoice PDFs are private: only their guide and the manager can
+download them.
 
 ## Customizing the brand and the demo data
 

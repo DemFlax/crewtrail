@@ -86,6 +86,7 @@ async function downloadFromGoogleDrive(fileId) {
 
   const result = response.data;
   if (result.error) throw new Error(result.message || 'Drive download failed');
+  if (!result.base64) throw new Error('Apps Script did not return the file');
   return result;
 }
 
@@ -941,8 +942,7 @@ exports.uploadOfficialInvoice = onCall({
           ${data.invoiceNumber ? `<p><strong>Invoice:</strong> ${data.invoiceNumber}</p>` : ''}
           <p><strong>Month:</strong> ${invoice.month}</p>
           <p><strong>Total:</strong> ${invoice.totalSalary.toFixed(2)}€</p>
-          <p>The invoice is available in Drive.</p>
-          <a href="https://drive.google.com/file/d/${uploadResult.fileId}/view" class="button">View Invoice in Drive</a>
+          <p>The invoice is attached to this email.</p>
           <div class="alert">
             <p><strong>⚠️ Action required:</strong> Review the invoice and approve or reject it from the manager panel.</p>
           </div>
@@ -985,6 +985,57 @@ exports.uploadOfficialInvoice = onCall({
     }
 
     throw new HttpsError('internal', 'Error al subir factura');
+  }
+});
+
+// Las facturas son privadas en Drive: guías y manager las reciben a través de esta función.
+exports.getOfficialInvoicePdf = onCall({
+  secrets: [appsScriptUrl, appsScriptKey]
+}, async (request) => {
+  const { data, auth } = request;
+
+  if (!auth) {
+    throw new HttpsError('unauthenticated', 'Debe iniciar sesión');
+  }
+
+  const { role, guideId } = auth.token;
+  const isManager = role === 'manager';
+  const isGuide = role === 'guide' && Boolean(guideId);
+  if (!isManager && !isGuide) {
+    throw new HttpsError('permission-denied', 'No autorizado');
+  }
+
+  if (typeof data.invoiceId !== 'string' || !data.invoiceId) {
+    throw new HttpsError('invalid-argument', 'invoiceId requerido');
+  }
+
+  const invoiceSnap = await getFirestore().collection('guide_invoices').doc(data.invoiceId).get();
+  if (!invoiceSnap.exists) {
+    throw new HttpsError('not-found', 'Factura no encontrada');
+  }
+
+  const invoice = invoiceSnap.data();
+  if (!isManager && invoice.guideId !== guideId) {
+    throw new HttpsError('permission-denied', 'No autorizado');
+  }
+
+  const fileId = extractDriveFileId(
+    invoice.officialInvoicePdfUrl || invoice.invoiceFileUrl || invoice.pdfDriveId
+  );
+  if (!fileId) {
+    throw new HttpsError('not-found', 'No hay PDF asociado a la factura');
+  }
+
+  try {
+    const { base64, fileName } = await downloadFromGoogleDrive(fileId);
+    return { base64, fileName };
+  } catch (error) {
+    logger.error('No se pudo descargar el PDF de la factura', {
+      invoiceId: data.invoiceId,
+      fileId,
+      error: error.message
+    });
+    throw new HttpsError('internal', 'No se pudo descargar la factura');
   }
 });
 
@@ -1045,7 +1096,6 @@ exports.managerApproveInvoice = onCall({
       try {
         const rawRef = invoice.officialInvoicePdfUrl || invoice.invoiceFileUrl || invoice.pdfDriveId;
         const fileId = extractDriveFileId(rawRef);
-        const driveUrl = fileId ? `https://drive.google.com/file/d/${fileId}/view` : null;
 
         if (!fileId) {
           logger.warn('Factura aprobada sin referencia de PDF válida en Drive', {
@@ -1058,22 +1108,15 @@ exports.managerApproveInvoice = onCall({
           });
         }
 
+        // Contabilidad puede no tener acceso a la carpeta privada: sin adjunto no se envía,
+        // y el manager ve el aviso y el botón de reenviar.
         let accountingAttachments = [];
         if (fileId) {
-          try {
-            const pdfData = await downloadFromGoogleDrive(fileId);
-            accountingAttachments = [{ content: pdfData.base64, filename: pdfData.fileName }];
-          } catch (dlErr) {
-            logger.error('No se pudo descargar PDF de Drive para adjuntar a contabilidad', {
-              invoiceId: data.invoiceId,
-              guideId: invoice.guideId,
-              fileId,
-              error: dlErr.message
-            });
-          }
+          const pdfData = await downloadFromGoogleDrive(fileId);
+          accountingAttachments = [{ content: pdfData.base64, filename: pdfData.fileName }];
         }
 
-        await sendEmail({
+        const sent = await sendEmail({
           to: ACCOUNTING_EMAIL,
           subject: `Guide invoice ${invoice.guideName} - ${invoice.month}`,
           html: getEmailTemplate(`
@@ -1083,11 +1126,11 @@ exports.managerApproveInvoice = onCall({
             ${invoice.officialInvoiceNumber ? `<p><strong>Invoice number:</strong> ${invoice.officialInvoiceNumber}</p>` : ''}
             <p><strong>Month:</strong> ${invoice.month}</p>
             <p><strong>Total services:</strong> ${invoice.totalSalary.toFixed(2)}€</p>
-            <p>Review the invoice in Drive:</p>
-            ${driveUrl ? `<a href="${driveUrl}" class="button">View Invoice in Drive</a>` : '<p>PDF unavailable</p>'}
+            <p>${fileId ? 'The invoice is attached to this email.' : 'PDF unavailable'}</p>
           `),
           attachments: accountingAttachments
         });
+        if (!sent) throw new Error('El proveedor de correo no aceptó el envío');
         accountingEmailSent = true;
       } catch (accountingErr) {
         accountingEmailSent = false;
@@ -1314,10 +1357,8 @@ exports.resendAccountingEmail = onCall({
       throw new HttpsError('internal', 'No se pudo descargar el PDF de Drive');
     }
 
-    const driveUrl = `https://drive.google.com/file/d/${fileId}/view`;
-
     try {
-      await sendEmail({
+      const sent = await sendEmail({
         to: ACCOUNTING_EMAIL,
         subject: `[Resend] Guide invoice ${invoice.guideName} - ${invoice.month}`,
         html: getEmailTemplate(`
@@ -1328,10 +1369,11 @@ exports.resendAccountingEmail = onCall({
           <p><strong>Month:</strong> ${invoice.month}</p>
           <p><strong>Total services:</strong> ${invoice.totalSalary.toFixed(2)}€</p>
           <p>Manually resent from the manager panel.</p>
-          <a href="${driveUrl}" class="button">View Invoice in Drive</a>
+          <p>The invoice is attached to this email.</p>
         `),
         attachments
       });
+      if (!sent) throw new Error('El proveedor de correo no aceptó el envío');
 
       await db.collection('guide_invoices').doc(data.invoiceId).update({
         accountingEmailSent: true,

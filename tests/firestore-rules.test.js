@@ -265,6 +265,34 @@ describe('demo inbox and metadata', () => {
   }
 });
 
+// ========== GUIDE INVOICES ==========
+describe('guide_invoices', () => {
+  const path = 'guide_invoices/REPORT_guide1_2026-12';
+
+  beforeEach(async () => {
+    await seed(path, { guideId: 'guide1', status: 'WAITING_INVOICE_UPLOAD', officialInvoicePdfUrl: 'file-1' });
+  });
+
+  it('allows the guide who owns the invoice and the manager to read it', async () => {
+    await assertSucceeds(getDoc(doc(guideCtx('guide1').firestore(), path)));
+    await assertSucceeds(getDoc(doc(managerCtx().firestore(), path)));
+  });
+
+  it('BLOCKS other guides and unauthenticated users from reading it', async () => {
+    await assertFails(getDoc(doc(guideCtx('guide2').firestore(), path)));
+    await assertFails(getDoc(doc(unauthCtx().firestore(), path)));
+  });
+
+  // The server opens the file named here with the app's Google account: a guide who could
+  // change it would be able to read other files of the app.
+  it.each(['officialInvoicePdfUrl', 'invoiceFileUrl', 'pdfDriveId'])(
+    'BLOCKS a guide from choosing the file of their invoice through %s',
+    async (field) => {
+      await assertFails(updateDoc(doc(guideCtx('guide1').firestore(), path), { [field]: 'another-file' }));
+    }
+  );
+});
+
 // ========== TRADE OFFERS ==========
 describe('trade_offers', () => {
   const path = 'trade_offers/offer-1';

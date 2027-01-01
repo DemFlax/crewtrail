@@ -27,6 +27,15 @@ test('stores the complete message and defaults sendAt to now', async () => {
   expect(documents[0].createdAt.getTime()).toBeGreaterThanOrEqual(before);
 });
 
+test('keeps the names of the attachments, not their content', async () => {
+  const { db, documents } = inbox();
+  const attachments = [{ content: 'JVBERi0=', filename: 'invoice.pdf', type: 'application/pdf' }];
+  await sendDemoMail(db, { to: 'accounting@example.com', subject: 'Invoice', attachments });
+  await sendDemoMail(db, { to: 'guest@example.com', subject: 'Hello' });
+  expect(documents[0].attachments).toEqual(['invoice.pdf']);
+  expect(documents[1]).not.toHaveProperty('attachments');
+});
+
 test('writes customer messages 18 hours before and 12 hours after the tour', async () => {
   const { db, documents } = inbox();
   const start = new Date('2031-03-14T12:00:00Z');

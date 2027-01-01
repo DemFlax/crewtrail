@@ -156,8 +156,8 @@ Un botón **Simulate booking** (`#simulate-booking`,
    cliente (ver "Bandeja de la demo" más abajo) no aparecen en la bandeja
    hasta su hora programada, 18 horas antes y 12 horas después del tour —
    como la reserva es como mínimo para mañana, ninguno de los dos se ve
-   todavía (`functions/src/demo-mail.js:19-43`,
-   `public/js/demo-inbox.js:44`);
+   todavía (`functions/src/demo-mail.js:21-45`,
+   `public/js/demo-inbox.js:46`);
 4. si falla, aparece "Could not create the booking. Try again." en rojo;
    si lo que falló fue el límite de 20 por hora, aparece en su lugar
    "Booking limit reached (20 per hour). Try again later.".
@@ -304,7 +304,7 @@ como: `<nombre del guía>`" con un botón **Volver al Manager**
 El mismo parámetro `impersonate` sigue al manager a `tour-details.html`,
 `my-invoices.html` y `guide-trades.html`, cada una con su propio aviso
 equivalente ("Viendo facturas de:", "Viendo intercambios de:")
-(`public/js/guide-invoices.js:97,173-175`,
+(`public/js/guide-invoices.js:98,174-176`,
 `public/js/guide-trades.js:109-110,214-216`).
 
 ### Vendors (`public/manager-vendors.html`)
@@ -343,7 +343,7 @@ factura con o sin PDF subido (`approveCurrentInvoice`,
 (`ensureResendAccountingButton`). Mientras una factura sigue en revisión del
 manager o fue rechazada, un botón **Actualizar** (`refreshBtn`,
 `public/manager-invoices.html:384-391`,
-`public/js/manager-invoices.js:99,186,625-630`) vuelve a calcular los
+`public/js/manager-invoices.js:101,190,628-633`) vuelve a calcular los
 costes de la factura y muestra "No se encontraron nuevos datos" si no hubo
 cambios; un botón **Enviar a Guía para Aprobación** (`sendToGuideBtn`,
 `public/manager-invoices.html:396-399`) manda la lista de tours editada de
@@ -352,7 +352,7 @@ correctamente"); un botón **Rechazar Factura** (`rejectBtn`,
 `public/manager-invoices.html:362-369`) pide un motivo de rechazo y
 muestra "✓ Factura rechazada. El guía recibirá un email." Un botón
 **Generar reportes mes anterior** (`generatePrevMonthBtn`,
-`public/js/manager-invoices.js:80`, `public/js/manager-invoices.js:167`)
+`public/js/manager-invoices.js:81`, `public/js/manager-invoices.js:170`)
 lanza el mismo cálculo que corre la tarea nocturna, para el mes anterior
 (`initGenerateInvoicesButton`, `getPreviousMonthString`), y muestra "Se han
 generado `<n>` reportes para el mes `<mes>`." o "No se han generado nuevos
@@ -372,19 +372,19 @@ cuatro estados:
 - *con datos* — una fila por mensaje, del más nuevo al más antiguo, con el
   destinatario, el asunto y la fecha; al pulsar una fila se expande y
   muestra el cuerpo. Mientras se queda abierta, la lista se vuelve a pintar
-  cada 30 segundos (`public/js/demo-inbox.js:108`), que es como un mensaje
+  cada 30 segundos (`public/js/demo-inbox.js:111`), que es como un mensaje
   se hace visible en cuanto llega su hora de `sendAt`, sin recargar la
   página.
 
 Solo se muestran los mensajes cuyo `sendAt` es anterior o igual a ahora
-(`public/js/demo-inbox.js:44`): los dos mensajes al cliente de una reserva
+(`public/js/demo-inbox.js:46`): los dos mensajes al cliente de una reserva
 no son "confirmaciones" — se escriben con `sendAt` 18 horas antes y 12
-horas después de que empiece el tour (`functions/src/demo-mail.js:19-43`),
+horas después de que empiece el tour (`functions/src/demo-mail.js:21-45`),
 así que quedan ocultos hasta entonces en vez de aparecer en el momento en
 que se crea la reserva. En español: "Cargando mensajes…", "Aún no hay
 mensajes. Los correos que envía la demo aparecen aquí." y "No se ha podido
 cargar la bandeja. Recarga la página para intentarlo de nuevo."
-(`public/js/demo-inbox.js:8-10`).
+(`public/js/demo-inbox.js:9-12`).
 
 #### Asuntos de los correos
 
@@ -394,8 +394,8 @@ párrafo anterior.
 
 | Asunto | Cuándo se escribe |
 |---|---|
-| `Tomorrow's tour in <ciudad> - <marca>` | El mensaje "antes del tour" de una reserva (`functions/src/demo-mail.js:40`). |
-| `Hope you had a great time yesterday` | El mensaje "después del tour" de una reserva (`functions/src/demo-mail.js:41`). |
+| `Tomorrow's tour in <ciudad> - <marca>` | El mensaje "antes del tour" de una reserva (`functions/src/demo-mail.js:42`). |
+| `Hope you had a great time yesterday` | El mensaje "después del tour" de una reserva (`functions/src/demo-mail.js:43`). |
 | `Reset your <marca> password` | Un enlace de recuperación de contraseña, desde "Recuperar contraseña" o una invitación de guía (`functions/src/demo-auth.js:71`). |
 | `Invitation - <marca>` | La invitación de un guía nuevo para fijar su contraseña (`functions/src/guides-auth.js:58`). |
 | `⚠️ Error creating guide - <email>` | Se envía al manager cuando crear una cuenta de guía falla a mitad de camino (`functions/src/guides-auth.js:256`). |
@@ -407,16 +407,16 @@ párrafo anterior.
 | `⚠️ Missing cost records: <tour> (<fecha>)` | Recuerda a un guía que no ha registrado los costes de proveedores de un tour pasado (`functions/src/cron-vendor-checks.js:165`). |
 | `ℹ️ Shift generation <mes> - No active guides` | El generador mensual de turnos no encontró ningún guía activo (`functions/src/shifts.js:222`). |
 | `❌ Critical error generating shifts <mes>` | El generador mensual de turnos falló (`functions/src/shifts.js:358`). |
-| `❌ Error generating reports <mes>` | El generador mensual de facturas falló (`functions/src/guide-invoices.js:165`). |
-| `Report generation summary <mes>: <n> created[ with issues]` | Se envía al manager cuando termina el generador mensual de facturas (`functions/src/guide-invoices.js:381`). |
-| `Service Report <mes> - Review required` | El reporte mensual de un guía está listo para que el guía lo revise (`functions/src/guide-invoices.js:646`). |
-| `Report approved - Upload your VERIFACTU invoice` | El guía aprobó su reporte y ahora debe subir el PDF (`functions/src/guide-invoices.js:732`). |
-| `Report rejected by guide: <guía>` | Se envía al manager cuando un guía rechaza su reporte (`functions/src/guide-invoices.js:824`). |
-| `Invoice pending review: <guía> - <mes>` | Se envía al manager en cuanto un guía sube su PDF (`functions/src/guide-invoices.js:937`). |
-| `Guide invoice <guía> - <mes>` | Se envía a contabilidad cuando el manager aprueba una factura (`functions/src/guide-invoices.js:1078`). |
-| `Invoice <mes> approved ✓` | Se envía al guía cuando su factura se aprueba (`functions/src/guide-invoices.js:1106`). |
-| `⚠️ Invoice <mes> rejected - Action required` | Se envía al guía cuando su factura se rechaza (`functions/src/guide-invoices.js:1226`). |
-| `[Resend] Guide invoice <guía> - <mes>` | El manager reenvía el aviso a contabilidad (`functions/src/guide-invoices.js:1322`). |
+| `❌ Error generating reports <mes>` | El generador mensual de facturas falló (`functions/src/guide-invoices.js:166`). |
+| `Report generation summary <mes>: <n> created[ with issues]` | Se envía al manager cuando termina el generador mensual de facturas (`functions/src/guide-invoices.js:382`). |
+| `Service Report <mes> - Review required` | El reporte mensual de un guía está listo para que el guía lo revise (`functions/src/guide-invoices.js:647`). |
+| `Report approved - Upload your VERIFACTU invoice` | El guía aprobó su reporte y ahora debe subir el PDF (`functions/src/guide-invoices.js:733`). |
+| `Report rejected by guide: <guía>` | Se envía al manager cuando un guía rechaza su reporte (`functions/src/guide-invoices.js:825`). |
+| `Invoice pending review: <guía> - <mes>` | Se envía al manager en cuanto un guía sube su PDF (`functions/src/guide-invoices.js:938`). |
+| `Guide invoice <guía> - <mes>` | Se envía a contabilidad cuando el manager aprueba una factura (`functions/src/guide-invoices.js:1121`). |
+| `Invoice <mes> approved ✓` | Se envía al guía cuando su factura se aprueba (`functions/src/guide-invoices.js:1149`). |
+| `⚠️ Invoice <mes> rejected - Action required` | Se envía al guía cuando su factura se rechaza (`functions/src/guide-invoices.js:1269`). |
+| `[Resend] Guide invoice <guía> - <mes>` | El manager reenvía el aviso a contabilidad (`functions/src/guide-invoices.js:1363`). |
 
 ## Pantallas del guía
 
@@ -484,15 +484,15 @@ Tres secciones para el guía que ha iniciado sesión — "Reportes Pendientes
 de Revisión", "Esperando Subir Factura" e "Historial de Facturas" —
 sustituyen a los títulos estáticos "Reports Pending Review"/"Waiting for
 Invoice Upload"/"Invoice History" de la propia página al cargar
-(`public/my-invoices.html:151-173`, `public/js/guide-invoices.js:26-28`);
+(`public/my-invoices.html:151-173`, `public/js/guide-invoices.js:29-31`);
 sus estados vacíos dicen "No tienes reportes pendientes", "No tienes
 facturas pendientes de subir" y "No hay historial de facturas"
-(`public/js/guide-invoices.js:29-31`). Una factura se genera
+(`public/js/guide-invoices.js:32-34`). Una factura se genera
 automáticamente el día 1 del mes a partir de los costes de proveedores que
 el guía registró el mes anterior (ver "Day-1 guide invoices" en
 `docs/ARCHITECTURE.md`). Un botón **Ver Detalle** abre una ventana con los
 datos del guía, una tabla de los tours de ese mes y el total sin IVA
-(`openInvoiceModal`, `public/js/guide-invoices.js:475-617`). Mientras el
+(`openInvoiceModal`, `public/js/guide-invoices.js:452-549`). Mientras el
 reporte espera la revisión del guía muestra los botones **Aprobar
 Reporte** y **Rechazar Reporte**; aprobar muestra "Reporte aprobado. Ahora
 sube tu factura oficial." y lo pasa a "Esperando Subir Factura", donde un
@@ -503,8 +503,9 @@ muestra "Factura subida correctamente"; rechazar pide un motivo y muestra
 "Reporte rechazado correctamente". Una factura aprobada puede mostrar
 "⚠️ Factura eliminada de Drive" cuando la demo no tiene un PDF real para
 esa factura (solo en las facturas de la semilla — ver "Personalizar la
-marca y los datos de la demo" más abajo) en vez de un enlace activo **Ver
-Factura en Drive**.
+marca y los datos de la demo" más abajo) en vez de un botón activo
+**Descargar factura (PDF)**. Los PDF son privados: solo los descargan el guía de
+la factura y el manager.
 
 ## Personalizar la marca y los datos de la demo
 

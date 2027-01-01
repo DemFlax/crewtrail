@@ -260,8 +260,11 @@ function driveGetWebViewLink_(fileId) {
   return file.webViewLink || 'https://drive.google.com/file/d/' + file.id + '/view';
 }
 
-function driveSetPublicViewing_(fileId) {
-  Drive.Permissions.create({ type: 'anyone', role: 'reader' }, fileId);
+function driveIsInFolder_(fileId, folderId) {
+  var parents = Drive.Files.get(fileId, { fields: 'parents' }).parents || [];
+  return parents.some(function (parentId) {
+    return parentId === folderId || driveIsInFolder_(parentId, folderId);
+  });
 }
 
 function driveTrashFile_(fileId) {
@@ -764,7 +767,6 @@ function handleUploadGuideInvoice(params) {
     const pdfBytes = Utilities.base64Decode(params.pdfBase64);
     const uploaded = driveUploadFile_(monthFolderId, fileName, 'application/pdf', pdfBytes);
     Logger.log('PDF uploaded: ' + uploaded.id);
-    driveSetPublicViewing_(uploaded.id);
 
     return buildResponse({
       success: true,
@@ -850,6 +852,11 @@ function handleDownloadGuideInvoice(params) {
 
     if (!params.fileId) {
       return buildResponse({ error: true, message: 'Missing fileId' });
+    }
+
+    // Only hand out files that hang from the invoices folder.
+    if (!driveIsInFolder_(params.fileId, demoId_('INVOICES_FOLDER_ID'))) {
+      return buildResponse({ error: true, message: 'File is outside the invoices folder' });
     }
 
     var file = Drive.Files.get(params.fileId, { fields: 'id,name,mimeType' });

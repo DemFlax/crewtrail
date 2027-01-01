@@ -10,6 +10,7 @@ import {
 } from 'firebase/firestore';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { getFunctions, httpsCallable } from 'firebase/functions';
+import { downloadOfficialInvoice } from './official-invoice-pdf.js';
 
 // Auto dark mode
 if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
@@ -57,9 +58,9 @@ const i18n = {
     uploadBtn: 'Subir Factura Oficial (PDF)',
     approvedLabel: 'Factura Completada',
     rejectedLabel: 'Reporte Rechazado',
-    downloadPdf: 'Ver Factura en Drive',
+    downloadPdf: 'Descargar factura (PDF)',
+    downloadingPdf: 'Descargando factura...',
     pdfDeleted: '⚠️ Factura eliminada de Drive',
-    pdfDeletedError: 'La factura PDF fue eliminada de Drive. Contacta al manager.',
     invoiceNumber: 'Nº Factura',
     approvedOn: 'Completada el',
     rejectModalTitle: 'Rechazar Reporte',
@@ -133,9 +134,9 @@ const i18n = {
     uploadBtn: 'Upload Official Invoice (PDF)',
     approvedLabel: 'Invoice Completed',
     rejectedLabel: 'Report Rejected',
-    downloadPdf: 'View Invoice in Drive',
+    downloadPdf: 'Download invoice (PDF)',
+    downloadingPdf: 'Downloading invoice...',
     pdfDeleted: '⚠️ Invoice deleted from Drive',
-    pdfDeletedError: 'The invoice PDF was deleted from Drive. Contact the manager.',
     invoiceNumber: 'Invoice #',
     approvedOn: 'Completed on',
     rejectModalTitle: 'Reject Report',
@@ -191,30 +192,6 @@ let pendingUnsubscribe = null;
 let waitingUnsubscribe = null;
 let historyUnsubscribe = null;
 let currentInvoice = null;
-
-// ============================================
-// HELPER: Extraer y normalizar Drive File ID
-// ============================================
-function extractDriveFileId(urlOrId) {
-  if (!urlOrId) return null;
-
-  if (/^[a-zA-Z0-9_-]+$/.test(urlOrId) && urlOrId.length > 20) {
-    return urlOrId;
-  }
-
-  const match = urlOrId.match(/\/d\/([a-zA-Z0-9_-]+)/);
-  if (match) return match[1];
-
-  const directMatch = urlOrId.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-  if (directMatch) return directMatch[1];
-
-  return null;
-}
-
-function buildDriveViewUrl(fileId) {
-  if (!fileId) return null;
-  return `https://drive.google.com/file/d/${fileId}/view`;
-}
 
 // ✅ CAPTURAR IMPERSONACIÓN INMEDIATAMENTE
 const IMPERSONATE_ID = new URLSearchParams(window.location.search).get('impersonate');
@@ -559,54 +536,9 @@ function openInvoiceModal(invoice) {
       document.getElementById('approved-date').textContent = '';
     }
 
-    const driveLink = document.getElementById('download-pdf');
-    const textSpan = document.getElementById('download-text');
-
-    if (invoice.pdfDeleted === true) {
-      driveLink.href = '#';
-      driveLink.classList.add('pointer-events-none', 'opacity-50', 'cursor-not-allowed');
-      driveLink.classList.remove('hover:underline');
-
-      textSpan.textContent = t('pdfDeleted');
-      textSpan.classList.remove('text-blue-600', 'dark:text-blue-400');
-      textSpan.classList.add('text-red-600', 'dark:text-red-400');
-
-      driveLink.onclick = (e) => {
-        e.preventDefault();
-        showToast(t('pdfDeletedError'), 'error');
-        return false;
-      };
-    } else {
-      const rawUrl = invoice.invoiceFileUrl || invoice.officialInvoicePdfUrl || invoice.pdfDriveId;
-      const fileId = extractDriveFileId(rawUrl);
-
-      if (fileId) {
-        const driveUrl = buildDriveViewUrl(fileId);
-        driveLink.href = driveUrl;
-        driveLink.classList.remove('pointer-events-none', 'opacity-50', 'cursor-not-allowed');
-        driveLink.classList.add('hover:underline');
-
-        textSpan.textContent = t('downloadPdf');
-        textSpan.classList.remove('text-red-600', 'dark:text-red-400');
-        textSpan.classList.add('text-blue-600', 'dark:text-blue-400');
-
-        driveLink.onclick = null;
-      } else {
-        driveLink.href = '#';
-        driveLink.classList.add('pointer-events-none', 'opacity-50', 'cursor-not-allowed');
-        driveLink.classList.remove('hover:underline');
-
-        textSpan.textContent = t('pdfDeleted');
-        textSpan.classList.remove('text-blue-600', 'dark:text-blue-400');
-        textSpan.classList.add('text-red-600', 'dark:text-red-400');
-
-        driveLink.onclick = (e) => {
-          e.preventDefault();
-          showToast(t('pdfDeletedError'), 'error');
-          return false;
-        };
-      }
-    }
+    const hasPdf = !invoice.pdfDeleted &&
+      Boolean(invoice.officialInvoicePdfUrl || invoice.invoiceFileUrl || invoice.pdfDriveId);
+    renderPdfButton(hasPdf);
   } else if (invoice.status === 'REJECTED') {
     rejectedInfo.classList.remove('hidden');
     document.getElementById('rejection-comments').textContent =
@@ -615,6 +547,36 @@ function openInvoiceModal(invoice) {
 
   modal.classList.remove('hidden');
 }
+
+function renderPdfButton(hasPdf) {
+  const button = document.getElementById('download-pdf');
+  const label = document.getElementById('download-text');
+
+  button.disabled = !hasPdf;
+  button.classList.toggle('opacity-50', !hasPdf);
+  button.classList.toggle('cursor-not-allowed', !hasPdf);
+  button.classList.toggle('hover:underline', hasPdf);
+
+  label.textContent = t(hasPdf ? 'downloadPdf' : 'pdfDeleted');
+  ['text-blue-600', 'dark:text-blue-400'].forEach((name) => label.classList.toggle(name, hasPdf));
+  ['text-red-600', 'dark:text-red-400'].forEach((name) => label.classList.toggle(name, !hasPdf));
+}
+
+document.getElementById('download-pdf').addEventListener('click', async (event) => {
+  if (!currentInvoice) return;
+
+  const button = event.currentTarget;
+  button.disabled = true;
+  showToast(t('downloadingPdf'), 'info');
+  try {
+    await downloadOfficialInvoice(currentInvoice.id);
+  } catch (error) {
+    console.error('Error downloading invoice:', error);
+    showToast(t('toastError') + ': ' + error.message, 'error');
+  } finally {
+    button.disabled = false;
+  }
+});
 
 document.getElementById('close-modal').addEventListener('click', () => {
   document.getElementById('invoice-modal').classList.add('hidden');

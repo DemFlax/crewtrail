@@ -4,6 +4,15 @@ const vm = require('vm');
 
 const source = fs.readFileSync(path.resolve(__dirname, '../../Código.js'), 'utf8');
 
+// Who hangs from whom in Drive: file -> month -> year -> invoices folder.
+const PARENTS = {
+  'file-123': ['2026-12'],
+  '2026-12': ['2026'],
+  2026: ['invoices-folder'],
+  'ticket-1': ['tickets-folder'],
+  'loose-file': undefined
+};
+
 function loadAppsScript({ storedKey = 'test-key' } = {}) {
   const context = {
     Logger: { log: vi.fn() },
@@ -13,7 +22,7 @@ function loadAppsScript({ storedKey = 'test-key' } = {}) {
       Files: {
         get: vi.fn((fileId, options) => (options.alt === 'media'
           ? { getBytes: () => [1, 2, 3] }
-          : { id: fileId, name: 'invoice.pdf', mimeType: 'application/pdf' }))
+          : { parents: PARENTS[fileId], id: fileId, name: 'invoice.pdf', mimeType: 'application/pdf' }))
       }
     },
     ContentService: { MimeType: { JSON: 'application/json' } }
@@ -22,6 +31,7 @@ function loadAppsScript({ storedKey = 'test-key' } = {}) {
   vm.runInContext(source, context);
   context.checkRateLimit_ = () => true;
   context.driveTrashFile_ = vi.fn();
+  context.demoId_ = () => 'invoices-folder';
   context.buildResponse = data => ({ text: JSON.stringify(data) });
   return context;
 }
@@ -74,6 +84,18 @@ describe('Apps Script downloadGuideInvoice API key', () => {
     expect(context.Drive.Files.get).not.toHaveBeenCalled();
   });
 
+  it.each([['in another folder', 'ticket-1'], ['without a folder', 'loose-file']])(
+    'does not return a file %s, even with the API key',
+    (_label, fileId) => {
+      const context = loadAppsScript();
+
+      const body = post(context, { action: 'downloadGuideInvoice', apiKey: 'test-key', fileId });
+
+      expect(body).toEqual({ error: true, message: 'File is outside the invoices folder' });
+      expect(context.Drive.Files.get).not.toHaveBeenCalledWith(fileId, { alt: 'media' });
+    }
+  );
+
   it('keeps returning the file when the API key matches', () => {
     const context = loadAppsScript();
 
@@ -81,5 +103,22 @@ describe('Apps Script downloadGuideInvoice API key', () => {
 
     expect(body).toEqual({ base64: 'base64-bytes', mimeType: 'application/pdf', fileName: 'invoice.pdf' });
     expect(context.Drive.Files.get).toHaveBeenCalledWith('file-123', { fields: 'id,name,mimeType' });
+  });
+});
+
+describe('Apps Script uploadGuideInvoice', () => {
+  it('keeps the uploaded invoice private', () => {
+    const context = loadAppsScript();
+    context.Drive.Permissions = { create: vi.fn() };
+    context.getOrCreateInvoicesMonthFolder = () => '2026-12';
+    context.driveUploadFile_ = () => ({ id: 'new-file', name: 'invoice.pdf' });
+    context.Utilities.base64Decode = () => [1, 2, 3];
+
+    const body = post(context, {
+      action: 'uploadGuideInvoice', apiKey: 'test-key', guideId: 'guide1', month: '2026-12', pdfBase64: 'AQID'
+    });
+
+    expect(body).toMatchObject({ success: true, fileId: 'new-file' });
+    expect(context.Drive.Permissions.create).not.toHaveBeenCalled();
   });
 });
