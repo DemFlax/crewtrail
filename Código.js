@@ -82,6 +82,9 @@ function setupDemo() {
   var rootId = Drive.Files.create({ name: 'Demo tours', mimeType: 'application/vnd.google-apps.folder' }).id;
   var invoicesId = Drive.Files.create({ name: 'Facturas', mimeType: 'application/vnd.google-apps.folder', parents: [rootId] }).id;
   var vendorsId = Sheets.Spreadsheets.create({ properties: { title: 'Proveedores demo' } }).spreadsheetId;
+  Object.keys(props.getProperties()).forEach(function (name) {
+    if (/^VENDORS_SHEET_ID_\d{4}$/.test(name)) props.deleteProperty(name);
+  });
   props.setProperties({ CALENDAR_ID: calendarId, ROOT_FOLDER_ID: rootId, INVOICES_FOLDER_ID: invoicesId, VENDORS_SHEET_ID: vendorsId });
   return { calendarId: calendarId, rootFolderId: rootId, invoicesFolderId: invoicesId, vendorsSheetId: vendorsId };
 }
@@ -573,7 +576,8 @@ function handleWriteVendorCostsToSheet(params) {
     }
 
     const vendorsData = JSON.parse(params.vendorsData);
-    const sheetTitle = getOrCreateMonthSheetTitle_(demoId_('VENDORS_SHEET_ID'), params.fecha);
+    const vendorsSheetId = vendorsSheetIdToWrite_(params.fecha);
+    const sheetTitle = getOrCreateMonthSheetTitle_(vendorsSheetId, params.fecha);
 
     const rows = vendorsData.map(function (vendor, idx) {
       return [
@@ -589,7 +593,7 @@ function handleWriteVendorCostsToSheet(params) {
       ];
     });
 
-  sheetsAppendRows_(demoId_('VENDORS_SHEET_ID'), sheetTitle, rows);
+  sheetsAppendRows_(vendorsSheetId, sheetTitle, rows);
 
   Logger.log('✅ Batch wrote ' + rows.length + ' rows to sheet ' + sheetTitle);
 
@@ -866,14 +870,7 @@ function handleDownloadGuideInvoice(params) {
 // Helper: carpeta de mes para FACTURAS (YYYY-MM como nombre)
 function getOrCreateInvoicesMonthFolder(monthStr) {
   Logger.log('Looking for invoices month folder: ' + monthStr);
-  var existing = driveFindFolder_(demoId_('INVOICES_FOLDER_ID'), monthStr);
-  if (existing.length > 0) {
-    Logger.log('Invoices month folder exists: ' + existing[0].id);
-    return existing[0].id;
-  }
-  var created = driveCreateFolder_(demoId_('INVOICES_FOLDER_ID'), monthStr);
-  Logger.log('Created invoices month folder: ' + created.id);
-  return created.id;
+  return getOrCreateMonthFolderInYear_(demoId_('INVOICES_FOLDER_ID'), monthStr);
 }
 
 // Helper: normalización opción B
@@ -1783,15 +1780,7 @@ function getOrCreateShiftFolder(shiftId, monthFolder) {
   const rootFolderId = resolveRootDriveFolderId();
   Logger.log('Root folder ID: ' + rootFolderId);
 
-  var monthFolderObj = driveFindFolder_(rootFolderId, monthFolder);
-  var monthFolderId;
-  if (monthFolderObj.length > 0) {
-    monthFolderId = monthFolderObj[0].id;
-    Logger.log('Month folder exists: ' + monthFolderId);
-  } else {
-    monthFolderId = driveCreateFolder_(rootFolderId, monthFolder).id;
-    Logger.log('Created month folder: ' + monthFolderId);
-  }
+  var monthFolderId = getOrCreateMonthFolderInYear_(rootFolderId, monthFolder);
 
   var shiftFolderObj = driveFindFolder_(monthFolderId, shiftId);
   if (shiftFolderObj.length > 0) {
@@ -1854,7 +1843,8 @@ function appendToVendorsSheet(
 ) {
   Logger.log('Appending to sheet (batch unificado)...');
 
-  const sheetTitle = getOrCreateMonthSheetTitle_(demoId_('VENDORS_SHEET_ID'), params.fecha);
+  const vendorsSheetId = vendorsSheetIdToWrite_(params.fecha);
+  const sheetTitle = getOrCreateMonthSheetTitle_(vendorsSheetId, params.fecha);
 
   const feedback = params.postTourFeedback || '';
 
@@ -1872,7 +1862,7 @@ function appendToVendorsSheet(
     ];
   });
 
-  sheetsAppendRows_(demoId_('VENDORS_SHEET_ID'), sheetTitle, rows);
+  sheetsAppendRows_(vendorsSheetId, sheetTitle, rows);
   Logger.log('✅ Batch consolidated ' + rows.length + ' rows to ' + sheetTitle);
 
 }
@@ -1918,20 +1908,16 @@ function getVendorCosts(e) {
       endDate
     );
 
-    // 1. Obtener todas las pestañas del spreadsheet
-    const sheetTitles = sheetsGetSheetTitles_(demoId_('VENDORS_SHEET_ID'));
-    const ranges = sheetTitles.map(function (t) { return "'" + t + "'!A:I"; });
-
-    // 2. Leer todas las hojas en una sola llamada (Batch Get)
-    const response = sheetsBatchGet_(demoId_('VENDORS_SHEET_ID'), ranges);
-    const valueRanges = response.valueRanges || [];
-    const data = [];
-
-    Logger.log('Total rows from sheet: ' + data.length);
+    // 1. Leer todas las pestañas de cada archivo del periodo, una llamada por archivo
+    const valueRanges = [];
+    vendorsSheetIdsToRead_(startDate, endDate).forEach(function (spreadsheetId) {
+      const ranges = sheetsGetSheetTitles_(spreadsheetId).map(function (t) { return "'" + t + "'!A:I"; });
+      valueRanges.push.apply(valueRanges, sheetsBatchGet_(spreadsheetId, ranges).valueRanges || []);
+    });
 
     const costs = [];
 
-    // 3. Procesar cada hoja
+    // 2. Procesar cada hoja
     valueRanges.forEach(range => {
       const rows = range.values;
       if (!rows || rows.length < 2) return; // Skip empty or header-only sheets
@@ -2078,15 +2064,7 @@ function getOrCreateMonthFolder(parentFolderId, monthStr) {
 
   Logger.log('Looking for folder: ' + folderName);
 
-  var existing = driveFindFolder_(parentFolderId, folderName);
-  if (existing.length > 0) {
-    Logger.log('Month folder exists: ' + existing[0].id);
-    return existing[0].id;
-  }
-
-  const newFolder = driveCreateFolder_(parentFolderId, folderName);
-  Logger.log('Created month folder: ' + newFolder.id);
-  return newFolder.id;
+  return getOrCreateMonthFolderInYear_(parentFolderId, folderName);
 }
 
 function sanitizeFilename(str) {
@@ -2206,4 +2184,85 @@ function rotateApiKey(apiKey) {
   const props = PropertiesService.getScriptProperties();
   props.setProperty('API_KEY', newKey);
   return { ok: true };
+}
+
+// ============================================
+// ALMACENAMIENTO POR AÑO
+// ============================================
+
+// Nombres de mes que usa la app: Tickets-ENE_26 (tickets), 2026-01 y ENE_26 (facturas).
+function yearOfMonthFolder_(name) {
+  var byNumber = String(name).match(/^(\d{4})-(?:0[1-9]|1[0-2])$/);
+  if (byNumber) return byNumber[1];
+  var byLetters = String(name).match(/^(?:Tickets-)?(?:ENE|FEB|MAR|ABR|MAY|JUN|JUL|AGO|SEP|OCT|NOV|DIC)_(\d{2})$/);
+  return byLetters ? '20' + byLetters[1] : null;
+}
+
+// Raíz / AAAA / mes. Un mes que ya exista suelto en la raíz se sigue usando donde está.
+function getOrCreateMonthFolderInYear_(rootId, monthFolder) {
+  var loose = driveFindFolder_(rootId, monthFolder);
+  if (loose.length > 0) return loose[0].id;
+
+  var year = yearOfMonthFolder_(monthFolder);
+  if (!year) {
+    Logger.log('WARN: month folder without a recognisable year, created in the root: ' + monthFolder);
+    return driveCreateFolder_(rootId, monthFolder).id;
+  }
+
+  var yearFolders = driveFindFolder_(rootId, year);
+  var yearFolderId = yearFolders.length > 0 ? yearFolders[0].id : driveCreateFolder_(rootId, year).id;
+  var existing = driveFindFolder_(yearFolderId, monthFolder);
+  return existing.length > 0 ? existing[0].id : driveCreateFolder_(yearFolderId, monthFolder).id;
+}
+
+// VENDORS_SHEET_ID guarda los costes hasta este año. Los siguientes tienen un
+// archivo cada uno, con su ID en la propiedad VENDORS_SHEET_ID_AAAA.
+const ORIGINAL_VENDORS_SHEET_LAST_YEAR = 2026;
+
+function lastVendorCostsYear_() {
+  return new Date().getFullYear() + 1;
+}
+
+// La original se lee siempre: puede tener costes de años posteriores escritos antes del reparto.
+function vendorsSheetIdsToRead_(startDate, endDate) {
+  var props = PropertiesService.getScriptProperties();
+  var ids = [demoId_('VENDORS_SHEET_ID')];
+  for (var year = ORIGINAL_VENDORS_SHEET_LAST_YEAR + 1; year <= lastVendorCostsYear_(); year++) {
+    if (startDate && year + '-12-31' < startDate) continue;
+    if (endDate && year + '-01-01' > endDate) continue;
+    var id = props.getProperty('VENDORS_SHEET_ID_' + year);
+    if (id) ids.push(id);
+  }
+  return ids;
+}
+
+function vendorsSheetIdToWrite_(fecha) {
+  var day = new Date(fecha + 'T12:00:00Z');
+  var isRealDay = !isNaN(day.getTime()) && day.toISOString().slice(0, 10) === fecha;
+  var year = day.getUTCFullYear();
+  if (!isRealDay || year > lastVendorCostsYear_()) throw new Error('Invalid cost date: ' + fecha);
+
+  var id = year <= ORIGINAL_VENDORS_SHEET_LAST_YEAR
+    ? demoId_('VENDORS_SHEET_ID')
+    : PropertiesService.getScriptProperties().getProperty('VENDORS_SHEET_ID_' + year) || createVendorsSheet_(year);
+  if (Drive.Files.get(id, { fields: 'trashed' }).trashed) {
+    throw new Error('The ' + year + ' vendor costs spreadsheet is in the Drive trash: restore it to continue.');
+  }
+  return id;
+}
+
+// El cerrojo evita dos archivos del mismo año si llegan dos costes a la vez.
+function createVendorsSheet_(year) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var existing = props.getProperty('VENDORS_SHEET_ID_' + year);
+    if (existing) return existing;
+    var id = Sheets.Spreadsheets.create({ properties: { title: 'Proveedores demo ' + year } }).spreadsheetId;
+    props.setProperty('VENDORS_SHEET_ID_' + year, id);
+    return id;
+  } finally {
+    lock.releaseLock();
+  }
 }
