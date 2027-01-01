@@ -36,9 +36,9 @@ Admin SDK, which bypasses these rules entirely.
 - **`guide_invoices/{invoiceId}`** — one guide's monthly invoice (`guideId`,
   `month`, `tours[]`, `totalSalary`, `status`, plus upload/approval fields).
   Read by the manager or the owning guide. Created only by Cloud Functions;
-  the guide can only move the status-related fields of their own invoice,
-  the manager can update the rest while the invoice is in a reviewable
-  status.
+  the guide never writes here (approving, rejecting and uploading are Cloud
+  Functions), and the manager can update it while the invoice is in a
+  reviewable status.
 - **`trade_offers/{offerId}`** — a shift a guide gives away or claims
   (`type`, `status`, `offerGuideId`/`claimGuideId` and related fields,
   `expiresAt`). Read by any guide or the manager; all writes go through
