@@ -177,7 +177,8 @@ with an `apiKey` parameter checked against the `API_KEY` script property.
 - `getAssignedTours`, `getUnassignedTours` — tours in a date range, with or
   without a guide attached.
 - `getGuideAssignmentCount` — per-guide assignment counts in a date range.
-- `getVendorCosts` — rows from the vendors Sheet, optionally filtered.
+- `getVendorCosts` — rows from the vendor cost spreadsheets of the requested
+  years, optionally filtered (see "Yearly storage" below).
 - `uploadInvoice` — see `doPost`'s `uploadInvoice` action below (same
   handler, reachable from either verb).
 - `checkEventsStatus` — used by the cancellation-sync code to check whether
@@ -210,6 +211,16 @@ with an `apiKey` parameter checked against the `API_KEY` script property.
   idempotent on the given `bookingId` (a retry that hits a duplicate ID
   returns the existing event instead of erroring).
 - anything else — an "Unknown endpoint/action" error response.
+
+### Yearly storage
+
+- **Folders**: tickets and guide invoices go to root / year / month. A month
+  folder that already exists directly in the root keeps being used there.
+- **Vendor costs**: `VENDORS_SHEET_ID` holds the costs up to 2026. Each later
+  year has its own spreadsheet, created with its first cost, and its ID is
+  kept in the `VENDORS_SHEET_ID_<year>` script property. The new file belongs
+  to the account that runs the Web App: if the original spreadsheet was shared
+  by hand with other people, share the new one with them too.
 
 ## Scheduled tasks
 
